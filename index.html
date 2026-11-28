@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>出海制造企业离岸贸易供应链财务核算与审计校验一体化模型</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18/dist/xlsx.full.min.js"></script>
+<script src="assets/vendor/marked.min.js?v=57"></script>
+<script src="assets/vendor/purify.min.js?v=57"></script>
+<script src="assets/vendor/supabase.min.js?v=57"></script>
+<link rel="stylesheet" href="assets/css/app.css?v=57">
+<link rel="stylesheet" href="assets/css/journal.css?v=57">
+</head>
+<body>
+
+<!-- ============ 顶部标题 ============ -->
+<header class="app-header">
+  <div class="app-inner py-4">
+    <div class="text-xs text-slate-500">离岸贸易供应链财务核算与审计校验 · 原型 v0.3.18 · 构建 20261127-C</div>
+    <h1 class="text-lg font-semibold mt-1">出海制造企业离岸贸易供应链财务核算与审计校验一体化模型</h1>
+    <p class="text-xs text-slate-500 mt-1">
+      业务链路：国内总部（原材料供货）→ 香港离岸贸易平台（仅合同、资金流转，货物不入境香港）→ 直运美国工厂加工 → 完工后外销至外部终端客户
+    </p>
+  </div>
+</header>
+
+<!-- ============ 顶部导航栏 ============ -->
+<nav class="app-nav">
+  <div class="app-inner flex flex-wrap">
+    <a href="#/policy"  data-route="policy"  class="nav-link">会计政策总纲</a>
+    <a href="#/nodes"   data-route="nodes"   class="nav-link">供应链节点引擎</a>
+    <a href="#/tariff"  data-route="tariff"  class="nav-link">关税政策管理</a>
+    <a href="#/results" data-route="results" class="nav-link">案例分析结果</a>
+    <a href="#/journal" data-route="journal" class="nav-link">成长日志</a>
+    <button type="button" class="nav-link" data-reserved="税务模块入口">税务模块入口<span class="badge">预留</span></button>
+    <button type="button" class="nav-link" data-reserved="资金管理模块入口">资金管理模块入口<span class="badge">预留</span></button>
+  </div>
+</nav>
+
+<!-- ============ 案例说明 ============ -->
+<div class="info-mode-bar">
+  <div class="app-inner info-mode-inner">
+    <span class="info-mode-label">案例说明</span>
+    <span class="case-scope-text">本模型以中国总部、香港贸易平台和美国工厂之间的跨境原材料交易为例，展示采购、结算、生产、销售、外币核算及集团合并处理。页面中的金额和会计结果基于本页明确列示的案例条件，实际业务应结合合同、交易事实及适用准则进行判断。</span>
+  </div>
+</div>
+
+<!-- ============ 当前生效业务假设（常驻摘要条） ============ -->
+<div class="assume-bar">
+  <div class="app-inner assume-bar-inner">
+    <span class="assume-bar-label">当前假设</span>
+    <span class="assume-bar-text" id="assumeBarText">香港独立贸易主体｜上游 FOB｜下游 CIF</span>
+    <button type="button" id="btnResetScenario" class="btn btn-sm">重置为默认场景</button>
+  </div>
+</div>
+
+<main class="app-inner app-main">
+
+  <!-- ========================================================
+       页面一：会计政策总纲
+       ======================================================== -->
+  <section id="page-policy" class="page">
+    <h2 class="sec-title">会计政策总纲</h2>
+
+    <!-- 0. 案例假设与信息状态：案例已明确 / 案例假设 / 专业判断待确认 / 假设对比 / 适用边界 -->
+    <div id="infoStatusSummary" class="info-summary"></div>
+    <div id="caseFacts"></div>
+    <div id="caseAssumptions"></div>
+    <div id="scenarioCompare"></div>
+    <div id="standardsRef"></div>
+    <div id="caseBoundary"></div>
+
+    <!-- 1. 主体与本位币 -->
+    <h3 class="sub-title">一、业务架构与集团主体（案例假设）</h3>
+    <p class="hint mb-2">
+      固定业务链路：国内总部（CNY，原材料供应）→ 香港离岸贸易平台（USD，仅合同与资金流转，无实物中转）→ 美国工厂（USD，进口、加工、对外销售）→ 外部终端客户。
+      三个主体分别独立核算，集团层面统一报告并作合并调整。本页所有主体定位与币种均为<strong>案例假设（ASSUMPTION）</strong>，不是实际企业已确认的事实；真实企业应用时须按合同、资金流水与股权资料验证，不能直接作为会计结论。
+    </p>
+    <div class="tbl-wrap">
+      <table class="tbl">
+      <thead>
+        <tr>
+          <th class="w-[170px]">主体</th>
+          <th class="w-[250px]">在业务链中的角色</th>
+          <th class="w-[130px]">功能货币<br>（案例假设）</th>
+          <th class="w-[120px]">适用准则体系</th>
+          <th>说明</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>国内总部</td>
+          <td>原材料供货方，向香港平台销售原材料</td>
+          <td class="font-semibold">CNY 人民币<br><span class="policy-tag assume" title="案例假设：国内总部功能货币 CNY">案例假设</span></td>
+          <td>中国企业会计准则（CAS）</td>
+          <td>对香港平台形成 CNY 计价应收款项；香港侧对应外币应付敞口。<br>不承担美国工厂的进口清关与关税义务。</td>
+        </tr>
+        <tr>
+          <td>香港离岸贸易平台</td>
+          <td>离岸贸易主体：签订上下游合同、收付资金，货物不入境香港、不设本地仓储</td>
+          <td class="font-semibold">USD 美元<br><span class="policy-tag assume" title="案例假设：香港平台功能货币 USD">案例假设</span></td>
+          <td>香港财务报告准则（HKFRS / HKAS）</td>
+          <td>港币（HKD）仅为注册地关联币种，日常核算与报表使用美元。<br>是否取得商品控制权、承担存货与信用风险，需按第四部分逐项判断，不能仅凭其为合同签约主体得出结论。</td>
+        </tr>
+        <tr>
+          <td>美国工厂</td>
+          <td>进口收货、清关纳税、加工制造，完工后对外销售至终端客户</td>
+          <td class="font-semibold">USD 美元<br><span class="policy-tag assume" title="案例假设：美国工厂功能货币 USD">案例假设</span></td>
+          <td>美国会计准则（US GAAP）</td>
+          <td>原材料自中国直运到厂（香港不中转）；产成品外销至外部终端客户。<br>承担进口清关、关税及内陆派送义务。</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="note">
+      <span class="font-semibold">架构说明：</span>
+      香港平台「无实物中转」是已知业务事实，但其会计角色（主要责任人 / 代理人）不由该事实直接决定，也不由合同签约主体身份直接决定；须结合控制权、主要履约责任、存货风险、定价权与信用风险综合判断（见第四部分）。案例假设默认按主要责任人计算，该设定不是已核实结论。
+    </div>
+
+    <h3 class="sub-title">二、功能货币判断（IAS 21 / HKAS 21）</h3>
+    <p class="hint mb-2">
+      功能货币是主体经营所处主要经济环境的货币，<strong>不等于合同结算货币，也不等于财务报表列报货币</strong>；合同开票或结算币种只是证据之一，不得单独决定功能货币。判断顺序为：先看销售价格主要受何种货币影响、人工与材料等成本主要受何种货币影响；再以融资币种、经营现金流留存币种、集团资金归集安排等辅助印证。<strong>不得因香港平台属于集团内部贸易主体，就推定其功能货币与集团一致</strong>；独立经营程度仅作分析背景，不能单独决定结论。
+    </p>
+    <div class="note">
+      <span class="font-semibold">案例口径：</span>
+      默认设定为国内总部 CNY、香港平台 USD、美国工厂 USD、集团列报 CNY，均属<b>案例假设</b>，可支持完整测算；真实企业应用时，须以合同开票币种、成本货币、融资协议、资金归集与定价政策逐项取证，禁止把案例假设直接当作实际企业结论。
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th class="w-[70px]">层级</th>
+            <th class="w-[210px]">判断因素</th>
+            <th class="w-[230px]">业务证据（现状）</th>
+            <th class="w-[90px]">判断方向</th>
+            <th class="w-[210px]">潜在反向证据</th>
+            <th>当前结论</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="font-semibold">主要因素</td>
+            <td>销售商品、提供劳务的主要定价货币</td>
+            <td>香港平台上下游合同均以 USD 计价；国内总部销售以 CNY 计价</td>
+            <td>支持 USD / CNY</td>
+            <td>若存在以其他币种计价的主要客户合同，或价格随人民币指数联动，则需重新评估</td>
+            <td>香港：USD<br>国内：CNY<span class="policy-tag assume" title="案例假设：案例默认功能货币；真实企业需按主要因素与辅助因素取证">案例假设</span></td>
+          </tr>
+          <tr>
+            <td class="font-semibold">主要因素</td>
+            <td>主要影响人工、材料及其他经营成本的货币</td>
+            <td>国内总部采购、人工、制造费用以 CNY 结算；美国工厂以 USD 结算</td>
+            <td>支持 CNY / USD</td>
+            <td>若香港平台自行承担大量以 HKD 或 CNY 计价的运营成本，可能削弱 USD 结论</td>
+            <td>香港：USD<br>国内：CNY<span class="policy-tag assume" title="案例假设：案例默认功能货币；真实企业需按主要因素与辅助因素取证">案例假设</span></td>
+          </tr>
+          <tr>
+            <td>辅助因素</td>
+            <td>合同开票币种与实际经济影响货币是否一致</td>
+            <td>香港平台合同开票币种为 USD；销售价格是否随 USD 成本与竞争环境联动尚未取证</td>
+            <td>证据之一，不单独定论</td>
+            <td>若以 USD 开票但定价实际跟随 CNY 成本加成，或汇率风险由对方承担，则开票币种不足以支持 USD</td>
+            <td class="info-sub">需确认：定价政策与汇率风险条款（见适用边界）</td>
+          </tr>
+          <tr>
+            <td>辅助因素</td>
+            <td>融资活动所使用的货币</td>
+            <td>股东借款、银行授信币种未在本模型预设</td>
+            <td>不明确</td>
+            <td>若融资以 CNY 为主且金额重大，可能指向 CNY</td>
+            <td class="info-sub">需确认：融资协议与授信币种（见适用边界）</td>
+          </tr>
+          <tr>
+            <td>辅助因素</td>
+            <td>资金归集、融资及经营活动现金流</td>
+            <td>香港平台销售回款为 USD，并主要用于支付 USD 采购款；资金是否由集团统一归集尚未确认</td>
+            <td>支持 USD（案例假设）</td>
+            <td>若回款后大量结汇为 CNY/HKD 留存，或资金统一由集团归集调拨，则支持力下降</td>
+            <td>香港：USD<span class="info-sub"><br>需确认：资金归集与结汇记录</span></td>
+          </tr>
+          <tr>
+            <td>辅助因素</td>
+            <td>香港平台是否具备独立经营决策能力</td>
+            <td>是否自主定价、自主选择供应商、自主承担信用与存货风险尚未确认</td>
+            <td>不明确</td>
+            <td>若高度依赖集团指令、仅为通道，功能货币可能随集团口径变化，甚至需重新评估其会计角色</td>
+            <td class="info-sub">需确认：定价与授信决策记录（见适用边界）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="policy-callout">
+      <span class="strong">结论属性：</span>
+      当前「国内总部 CNY、香港平台 USD、美国工厂 USD」为<strong>案例假设</strong>，用于让模拟案例完整运行，不是已完成的会计结论。正式实务使用时须逐项取证（合同、融资协议、资金流水、预算与定价政策），允许人工推翻默认设定，并在底稿中保留判断理由、证据索引与结论日期。若功能货币变更，外币折算、汇兑损益与报表折算路径将同步改变。
+    </div>
+
+    <div class="policy-sub-h">1.1 三条链路：合同交易流、实物流、资金流</div>
+    <p class="hint mb-2">
+      合同主体、资金收付主体、物流所在地与会计存货确认主体<strong>并不必然相同</strong>。以下三条链路分别列示，不得互相替代。
+    </p>
+    <div class="flow3">
+      <div class="flow3-card">
+        <div class="flow3-h">合同交易流</div>
+        <div class="flow3-line">中国总部 → 香港平台 → 美国工厂</div>
+        <ul class="flow3-list">
+          <li>第一层：中国总部向香港平台销售原材料，案例金额 CNY 700,000；中国总部确认销售收入与应收账款，香港平台确认采购与应付账款。</li>
+          <li>第二层：香港平台向美国工厂销售原材料，案例金额 USD 105,000；是否确认商品销售收入与销售成本，取决于香港在向美国工厂转让商品前是否取得商品控制权。</li>
+        </ul>
+      </div>
+      <div class="flow3-card">
+        <div class="flow3-h">实物流</div>
+        <div class="flow3-line">中国总部 → 中国起运港 → 海运在途 → 美国工厂</div>
+        <ul class="flow3-list">
+          <li>货物由中国直接发往美国，<strong>不经过香港仓库</strong>。</li>
+          <li>香港不实际收货、不仓储、不转运；页面不得把香港画成物流中转地点。</li>
+          <li>在途期间由谁控制商品，须另行按合同与控制权证据判断，不能由“货未到香港”直接推出结论。</li>
+        </ul>
+      </div>
+      <div class="flow3-card">
+        <div class="flow3-h">资金流</div>
+        <div class="flow3-line">美国工厂 → 香港平台 → 中国总部</div>
+        <ul class="flow3-list">
+          <li>美国工厂向香港平台支付 USD 105,000，属于第二层结算。</li>
+          <li>香港平台向中国总部支付 CNY 700,000，属于第一层结算。</li>
+          <li>资金流可以经过香港，但<strong>资金路径不代表商品经过香港</strong>，也不自动证明香港拥有商品控制权。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="policy-callout">
+      <span class="strong">区分纪律：</span>
+      不得把合同签约方直接当作存货持有人，不得把收款方直接当作主要责任人，也不得把“无香港仓库”直接当作“无存货控制权”。
+    </div>
+
+    <h3 class="sub-title">三、贸易术语与会计收入确认（分开展示）</h3>
+    <p class="hint mb-2">
+      贸易术语（Incoterms 2020）解决的是<strong>费用、风险与手续由谁承担</strong>；会计收入确认解决的是<strong>控制权何时转移</strong>。两者相关但不等同，必须分开判断。
+    </p>
+
+    <div class="policy-sub-h">3.1 Incoterms 2020 责任划分（模型涉及条款）</div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+      <thead>
+        <tr>
+          <th class="w-[70px]">条款</th>
+          <th class="w-[170px]">交付 / 风险转移节点</th>
+          <th class="w-[180px]">费用承担</th>
+          <th class="w-[120px]">出口清关</th>
+          <th class="w-[140px]">进口清关与关税</th>
+          <th>保险</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="font-semibold">FOB</td>
+          <td>卖方将货物装上买方指定的船舶时完成交付，风险于装船时转移</td>
+          <td>买方承担主运费及运输途中费用</td>
+          <td>卖方</td>
+          <td>买方</td>
+          <td>买方自行投保</td>
+        </tr>
+        <tr>
+          <td class="font-semibold">CIF</td>
+          <td>卖方将货物装上买方指定的船舶时完成交付，风险于装船时转移（与 FOB 同一节点）</td>
+          <td>卖方承担至指定目的港的运费及保险费</td>
+          <td>卖方</td>
+          <td>买方（CIF 不含清关、关税、内陆派送）</td>
+          <td>卖方投保，受益人为买方</td>
+        </tr>
+        <tr>
+          <td class="font-semibold">DDP</td>
+          <td>目的地完成进口清关后交付买方处置</td>
+          <td>卖方承担全程运费、保险、进口关税及清关费用</td>
+          <td>卖方</td>
+          <td>卖方（须具备进口主体资格）</td>
+          <td>卖方</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="policy-callout">
+      <span class="strong">CIF 的关键区分：</span>
+      CIF 下卖方承担约定的运输与保险<strong>费用</strong>，不代表其承担货物到目的港前的全部运输<strong>风险</strong>；Incoterms 下 CIF 与 FOB 的风险转移节点同为装运港装船。
+      但<strong>会计控制权转移必须按 3.2 单独判断</strong>，不能由贸易术语直接推定；只有合同权利义务、交付与验收事实均支持时，才可认定控制权已在装运港转移。
+    </div>
+
+    <div class="policy-sub-h">3.2 会计收入确认判断（IFRS 15 / HKFRS 15 / ASC 606 五步法）</div>
+    <ul class="policy-list">
+      <li>第一步：识别与客户订立的合同（双方批准、权利义务明确、支付条款可识别、具有商业实质、对价很可能收回）。</li>
+      <li>第二步：识别合同中的履约义务（商品转让承诺是否可明确区分，运输、保险是否构成单独履约义务需单独评估）。</li>
+      <li>第三步：确定交易价格（含可变对价、重大融资成分、非现金对价及应付客户对价的考虑）。</li>
+      <li>第四步：将交易价格分摊至各单项履约义务。</li>
+      <li>第五步：在履约义务履行时（或履行过程中）确认收入，判断核心是<strong>控制权转移</strong>。</li>
+    </ul>
+    <div class="policy-sub-h">控制权转移的常见迹象（需综合判断，不可单凭一项）</div>
+    <ul class="policy-list">
+      <li>企业就该商品享有现时收款权利；</li>
+      <li>企业已将该商品的法定所有权转移给客户；</li>
+      <li>企业已将该商品实物转移给客户；</li>
+      <li>企业已将该商品所有权上的主要风险和报酬转移给客户；</li>
+      <li>客户已接受该商品。</li>
+    </ul>
+    <div class="policy-callout">
+      <span class="strong">三条判断纪律：</span>
+      ① Incoterms 的风险转移节点<strong>不能直接等同于</strong> IFRS 15 / HKFRS 15 / ASC 606 下的控制权转移：<strong>FOB 不自动等于装船时确认收入，CIF 也不自动等于货物到达目的港时确认收入</strong>；② DDP 涉及卖方承担进口清关与关税，须先分析进口主体资格、税费承担与当地法规，再判断控制权时点；③ 收入确认必须结合合同权利义务、实际交付、验收条件与付款安排综合判断，不得仅按贸易术语机械推定。
+    </div>
+    <div class="policy-sub-h">控制权判断的证据示例（按证明作用选用，不是必需清单）</div>
+    <p class="hint">
+      中国总部与香港平台的采购合同、香港平台与美国工厂的销售合同及控制权条款、商业发票、提单、装船记录、保险单、货物签收记录、质量验收记录、毁损与索赔责任约定、付款及信用风险承担安排。
+      上述材料用于相互印证控制权是否转移，不要求全部齐备，也不以单一份单据直接定论。
+    </p>
+
+    <h3 class="sub-title">四、香港平台角色判断（按合同逐笔判断的两种模式）</h3>
+    <p class="hint mb-2">
+      <strong>核心判断只有一项：企业在商品转让给客户之前，是否取得对该商品的控制权。</strong>主要履约责任、存货风险、定价自主权、信用风险等属于<strong>辅助判断指标</strong>，用于印证控制权结论，既不是必须全部满足的硬性条件，也不采用打分加总。判断按<strong>具体合同或交易逐笔进行</strong>，同一主体在不同合同中角色可以不同。
+    </p>
+    <div class="policy-callout">
+      <span class="strong">三项反向纪律：</span>
+      ① 不得仅凭香港没有仓库，认定其未取得商品控制权；② 不得仅凭香港签订采购与销售合同，认定其已取得商品控制权；③ 不得仅凭香港负责收付款，认定其为代理人。
+      主要责任人 / 代理人判断针对的是“转让前是否控制商品”，与香港是否承担资金结算职能是两件事。
+    </div>
+    <div class="note">
+      <span class="font-semibold">案例口径：</span>
+      本案例默认香港平台为<b>主要责任人（案例假设 A-05）</b>，以便按总额生成商品购销分录；该设定不因合同签约主体身份或货物不入境香港而自动成立。真实企业应用时，须以两套合同、控制权条款、存货风险与定价权证据逐项验证，证据不足时不得输出主要责任人结论。
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th class="w-[150px]">判断指标</th>
+            <th>主要责任人正向证据</th>
+            <th>代理人正向证据</th>
+            <th class="w-[190px]">案例假设 / 真实企业取证</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="font-semibold">商品控制权（核心）</td>
+            <td>转让给美国工厂前已取得存货控制权，可自主决定货物用途、定价与转让对象</td>
+            <td>不取得商品控制权，仅安排国内总部直接向美国工厂供货</td>
+            <td><span class="policy-tag evidence">实务取证：合同、提单、存货归属</span></td>
+          </tr>
+          <tr>
+            <td>主要履约责任</td>
+            <td>对商品质量、数量、交付时间与售后承担首要责任</td>
+            <td>交付责任由实际供货方承担，自身仅对撮合与结算负责</td>
+            <td><span class="policy-tag evidence">实务取证：合同责任条款</span></td>
+          </tr>
+          <tr>
+            <td>存货风险</td>
+            <td>承担滞销、毁损、跌价、退换货等存货风险</td>
+            <td>不承担存货风险，货物不入境香港、不设仓储</td>
+            <td><span class="policy-tag evidence">实务取证：风险承担约定</span></td>
+          </tr>
+          <tr>
+            <td>定价自主权</td>
+            <td>可自主决定对美销售价格并享有价格波动收益</td>
+            <td>价格由委托方主导，自身按固定金额或比例收取服务费</td>
+            <td><span class="policy-tag evidence">实务取证：定价政策与审批记录</span></td>
+          </tr>
+          <tr>
+            <td>客户信用风险</td>
+            <td>承担美国工厂坏账风险，收款权利独立于供货方</td>
+            <td>不承担信用风险，或仅承担有限的代收代付结算风险</td>
+            <td><span class="policy-tag evidence">实务取证：信用政策与保理安排</span></td>
+          </tr>
+          <tr>
+            <td>供应商选择</td>
+            <td>可自主选择供应商并与其独立议价</td>
+            <td>供应商由委托方指定，自身无实质选择权</td>
+            <td><span class="policy-tag evidence">实务取证：采购决策记录</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="policy-two-col">
+      <div class="policy-card">
+        <div class="policy-card-h">结论倾向 A：主要责任人 <span class="policy-tag info">总额确认</span></div>
+        <div class="policy-callout">
+          当控制权证据支持香港平台在转售前取得商品控制权时，按<strong>总额</strong>确认销售收入并结转销售成本；香港账面形成存货、应付与应收。辅助指标与核心结论矛盾时，应说明取舍理由并复核核心证据。
+        </div>
+      </div>
+      <div class="policy-card">
+        <div class="policy-card-h">结论倾向 B：代理人 <span class="policy-tag warn">净额确认</span></div>
+        <div class="policy-callout">
+          当香港平台仅安排其他方提供商品、自身不控制该商品时，按适用准则以<strong>净额</strong>确认佣金或服务收入，不确认商品销售收入与销售成本，账面不形成存货。
+        </div>
+      </div>
+    </div>
+    <div class="policy-callout">
+      <span class="strong">逐笔判断要求：</span>
+      不得以「本主体是贸易商」或「本主体是代理人」这类整体定性替代逐笔判断。每一笔交易均应留存：合同条款、是否取得控制权的证据、主要履约责任承担方、存货风险归属、定价权与信用风险安排，并据此确定总额或净额口径；同一主体不同合同可采用不同口径，但同一合同内不得混用。
+    </div>
+
+    <!-- 2. 准则清单 -->
+    <h3 class="sub-title">五、适用会计准则清单与确认状态（编号不等于全文已确认）</h3>
+    <div class="note">
+      <span class="font-semibold">节点②重点核验：</span>
+      IFRS 15 / HKFRS 15（收入与控制权、主要责任人判断）、IAS 21 / HKAS 21（功能货币、外币折算与内部货币性项目汇兑）、IAS 2 / HKAS 2（存货成本与可变现净值）。
+      六项确认状态（准则编号、准则原文、生效日期、适用范围、需确认的具体条款、需确认的当地法规）详见页面顶部「准则依据与专业判断」台账。只确认准则编号，不代表整个准则已经确认；本页不编造条文，也不引用尚未核对的段落。
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+      <thead>
+        <tr>
+          <th class="w-[95px]">适用主体</th>
+          <th class="w-[100px]">准则编号</th>
+          <th class="w-[250px]">准则全称</th>
+          <th class="w-[210px]">版本 / 生效</th>
+          <th>在本模型中的主要适用环节</th>
+          <th class="w-[90px]">核验状态</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>国内总部</td>
+          <td class="font-semibold">CAS 1</td>
+          <td>企业会计准则第1号——存货</td>
+          <td>2006 年发布，2007-01-01 施行</td>
+          <td>原材料成本构成、发出计价、存货跌价准备</td>
+          <td><span class="info-sub">见适用边界台账</span></td>
+        </tr>
+        <tr>
+          <td>国内总部</td>
+          <td class="font-semibold">CAS 14</td>
+          <td>企业会计准则第14号——收入</td>
+          <td>2017 年修订，2020-01-01 起分步施行</td>
+          <td>向香港平台销售原材料的控制权转移时点与收入确认</td>
+          <td><span class="info-sub">见适用边界台账</span></td>
+        </tr>
+        <tr>
+          <td>国内总部</td>
+          <td class="font-semibold">CAS 19</td>
+          <td>企业会计准则第19号——外币折算</td>
+          <td>2006 年发布，2007-01-01 施行</td>
+          <td>外币交易折算、期末汇兑差额、境外经营报表折算</td>
+          <td><span class="info-sub">见适用边界台账</span></td>
+        </tr>
+        <tr>
+          <td>国内总部</td>
+          <td class="font-semibold">CAS 33</td>
+          <td>企业会计准则第33号——合并财务报表</td>
+          <td>2014 年修订，2014-07-01 施行</td>
+          <td>合并范围确定、内部交易与往来抵消</td>
+          <td><span class="info-sub">见适用边界台账</span></td>
+        </tr>
+        <tr>
+          <td>香港平台</td>
+          <td class="font-semibold">HKAS 2</td>
+          <td>香港会计准则第2号——存货（Inventories）</td>
+          <td>与 IAS 2 实质趋同</td>
+          <td>存货成本计量、可变现净值判断（仅主要责任人模式下适用）</td>
+          <td><span class="info-sub">见适用边界台账</span></td>
+        </tr>
+        <tr>
+          <td>香港平台</td>
+          <td class="font-semibold">HKAS 21</td>
+          <td>香港会计准则第21号——外汇汇率变动的影响（The Effects of Changes in Foreign Exchange Rates）</td>
+          <td>与 IAS 21 实质趋同</td>
+          <td>功能货币判断、外币交易折算与期末重估</td>
+          <td><span class="info-sub">见适用边界台账</span></td>
+        </tr>
+        <tr>
+          <td>香港平台</td>
+          <td class="font-semibold">HKFRS 15</td>
+          <td>香港财务报告准则第15号——来自客户合同的收入（Revenue from Contracts with Customers）</td>
+          <td>2018-01-01 起生效</td>
+          <td>主要责任人 / 代理人判断、总额或净额确认收入</td>
+          <td><span class="info-sub">见适用边界台账</span></td>
+        </tr>
+        <tr>
+          <td>香港平台</td>
+          <td class="font-semibold">HKFRS 9</td>
+          <td>香港财务报告准则第9号——金融工具（Financial Instruments）</td>
+          <td>2018-01-01 起生效</td>
+          <td>应收款项减值（预期信用损失）、客户信用风险评估</td>
+          <td><span class="info-sub">见适用边界台账</span></td>
+        </tr>
+        <tr>
+          <td>香港平台 / 集团</td>
+          <td class="font-semibold">HKFRS 10</td>
+          <td>香港财务报告准则第10号——合并财务报表（Consolidated Financial Statements）</td>
+          <td>2013-01-01 起生效</td>
+          <td>控制三要素判断与合并范围（案例假设集团控制关系成立；实际企业需按股权资料确认）</td>
+          <td><span class="info-sub">见适用边界台账</span></td>
+        </tr>
+        <tr>
+          <td>香港平台</td>
+          <td class="font-semibold">HKFRS 16</td>
+          <td>香港财务报告准则第16号——租赁（Leases）</td>
+          <td>2019-01-01 起生效</td>
+          <td>如涉及仓储、办公或设备租赁，按使用权资产模式处理</td>
+          <td><span class="info-sub">见适用边界台账</span></td>
+        </tr>
+        <tr>
+          <td>香港平台</td>
+          <td class="font-semibold">HKAS 12</td>
+          <td>香港会计准则第12号——所得税（Income Taxes）</td>
+          <td>与 IAS 12 实质趋同</td>
+          <td>离岸利润税务判断、递延所得税</td>
+          <td><span class="info-sub">见适用边界台账</span></td>
+        </tr>
+        <tr>
+          <td>美国工厂</td>
+          <td class="font-semibold">ASC 330</td>
+          <td>美国会计准则汇编第330主题——存货（Inventory）</td>
+          <td>按现行 ASC 330 文本</td>
+          <td>进口关税资本化、存货计量与减值（区分 LCNRV 与 LCM）</td>
+          <td><span class="info-sub">见适用边界台账</span></td>
+        </tr>
+        <tr>
+          <td>美国工厂</td>
+          <td class="font-semibold">ASC 606</td>
+          <td>美国会计准则汇编第606主题——来自客户合同的收入（Revenue from Contracts with Customers）</td>
+          <td>上市公司 2017-12-15 后开始的年度期间生效，其他主体顺延一年</td>
+          <td>产成品对外销售的履约义务识别与收入确认</td>
+          <td><span class="info-sub">见适用边界台账</span></td>
+        </tr>
+        <tr>
+          <td>美国工厂</td>
+          <td class="font-semibold">ASC 830</td>
+          <td>美国会计准则汇编第830主题——外币事项（Foreign Currency Matters）</td>
+          <td>按现行 ASC 830 文本</td>
+          <td>功能货币判断、外币交易重估与报表折算</td>
+          <td><span class="info-sub">见适用边界台账</span></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="note">
+      <span class="font-semibold">编号校对说明（重要）：</span>
+      香港存货准则为 <strong>HKAS 2</strong>（Inventories），外币折算准则为 <strong>HKAS 21</strong>（The Effects of Changes in Foreign Exchange Rates）；
+      <strong>HKFRS 2 是《以股份为基础的支付》（Share-based Payment），与存货无关</strong>，全站不得以 HKFRS 2 指代存货准则。
+      美国 GAAP 采用 ASC 主题编号体系，不能直接套用 IAS 编号（例如存货为 ASC 330，不是「IAS 330」）。
+      版本与生效日期为当前公开信息，具体适用版本、修订情况及过渡规定须由项目组按现行有效文本<strong>人工核验</strong>后确认，本原型不构成准则解释。
+    </div>
+    <div class="policy-callout">
+      <span class="strong">准则适用前提：</span>
+      上表按「国内总部适用 CAS、香港平台适用 HKFRS / HKAS、美国工厂适用 US GAAP」列示，该分工为<strong>案例假设</strong>；集团最终采用何种财务报告准则属于实际企业需确认的事项（见第七部分），合并层面可能需按统一会计政策重述。
+    </div>
+
+    <!-- 3. 基础会计政策 -->
+    <h3 class="sub-title">六、基础会计政策</h3>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+      <div class="policy-card">
+        <div class="policy-card-h">1. 存货资本化范围</div>
+        <textarea class="field-textarea" rows="7">存货包括原材料、在制品、半成品与产成品，按成本进行初始计量。存货成本包括采购成本、加工成本和其他使存货达到目前场所和状态所发生的支出。采购成本包括购买价款、相关税费、运输费、装卸费、保险费以及其他可归属于存货采购成本的费用；加工成本包括直接人工以及按照合理方法分配的制造费用。非正常消耗的直接材料、直接人工和制造费用，以及不能归属于使存货达到目前场所和状态的其他支出，应在发生时计入当期损益，不得计入存货成本。</textarea>
+      </div>
+
+      <div class="policy-card">
+        <div class="policy-card-h">2. 外币折算规则</div>
+        <textarea class="field-textarea" rows="7">外币交易按交易发生日的即期汇率（或即期汇率的近似汇率）折算为记账本位币。资产负债表日，外币货币性项目采用资产负债表日即期汇率折算，因汇率变动产生的汇兑差额计入当期损益；以历史成本计量的外币非货币性项目，仍采用交易发生日的即期汇率折算，不改变其记账本位币金额。境外经营财务报表折算为母公司记账本位币时，资产与负债项目采用资产负债表日即期汇率，所有者权益项目（未分配利润除外）采用发生时的即期汇率，收入与费用项目采用交易发生日即期汇率（或近似汇率），折算差额计入其他综合收益。香港子公司以美元为记账本位币，港币收付按外币交易处理。</textarea>
+      </div>
+
+      <div class="policy-card">
+        <div class="policy-card-h">3. 存货计价方法</div>
+        <label class="field-label" for="policyCostMethod">默认计价方法（全局口径）</label>
+        <select id="policyCostMethod" class="field-select">
+          <option value="fifo" selected>先进先出法（FIFO，案例假设 A-08）</option>
+          <option value="weighted-average">加权平均法</option>
+          <option value="standard-cost">标准成本法</option>
+        </select>
+        <p class="hint mt-2 mb-0">
+          案例假设设定美国工厂采用先进先出法（FIFO），按 LCNRV 口径示意；真实企业应用时须取得成本核算制度与执行记录后确认。支持加权平均法与标准成本法；采用标准成本法时，成本差异应按期分析，并在存货与当期损益之间合理分摊，期末存货按实际成本调整。
+        </p>
+      </div>
+
+      <div class="policy-card lg:col-span-2">
+        <div class="policy-card-h">4. 存货计量与减值（IFRS / HKAS 与 US GAAP 差异）</div>
+        <div class="policy-sub-h">IAS 2 / HKAS 2 / CAS 1 口径</div>
+        <ul class="policy-list">
+          <li>存货按成本与可变现净值（NRV）孰低计量；可变现净值＝估计售价－至完工估计将发生的成本－估计销售费用及相关税费。</li>
+          <li>成本高于可变现净值的，计提存货跌价准备并计入当期损益；导致减值的因素消失时，在原已计提金额范围内转回。</li>
+        </ul>
+        <div class="policy-sub-h">US GAAP（ASC 330）口径</div>
+        <ul class="policy-list">
+          <li><strong>不得统一概括为「成本与市价孰低」</strong>：采用 FIFO、加权平均法等计量基础的主体，按<strong>成本与可变现净值孰低（LCNRV）</strong>计量。</li>
+          <li>采用 <strong>LIFO 或零售价法</strong>的主体，按<strong>成本与市价孰低（LCM，lower of cost or market）</strong>计量，其中「市价」有重置成本上下限的约束。</li>
+          <li>存货减值确认后，形成<strong>新的成本基础</strong>；US GAAP 下已确认的存货减值<strong>不得转回</strong>。</li>
+          <li>集团合并层面：若美国工厂按 US GAAP 计提减值且不得转回，而集团报告准则允许转回，需就计量基础与转回差异编制合并调整，并记录于底稿。</li>
+        </ul>
+        <div class="policy-callout">
+          <span class="strong">案例口径与实务取证：</span>
+          案例假设设定美国工厂存货计价方法为 <b>FIFO（A-08）</b>，并按 LCNRV 口径示意；该设定不是实际企业已确认的政策。真实企业应用时须取得成本核算制度与 FIFO 执行记录后，才能确定适用 LCNRV 还是 LCM；在取证前，节点④⑤⑥的减值口径仅作示意，不得作为确定结论。
+        </div>
+      </div>
+
+      <div class="policy-card lg:col-span-2">
+        <div class="policy-card-h">5. 集团合并原则 <span class="policy-tag assume">案例假设：同一合并集团</span></div>
+        <textarea class="field-textarea" rows="5">案例假设三个主体属于同一合并集团，以控制为基础确定合并范围，母公司将其全部子公司纳入合并财务报表。合并时，母公司对子公司的长期股权投资与子公司所有者权益中母公司所享有的份额抵销；内部购销交易、内部往来余额及未实现内部销售损益全额抵销，期末存货中包含的未实现内部损益按存货存续情况调整；香港平台以美元为功能货币，折算为集团列报货币时产生的折算差额计入其他综合收益。上述层级与抵消路径属于案例假设，真实企业应用时须以股权结构、控制协议与集团报告政策取证后方可作为确定结论。</textarea>
+      </div>
+
+      <div class="policy-card lg:col-span-2 v02-deferred">
+        <div class="policy-card-h">6. 重要性水平（全局参数）</div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+          <label class="block">
+            <span class="field-label">重要性金额</span>
+            <input id="policyMateriality" type="number" step="0.01" value="500000" class="field-input">
+          </label>
+          <label class="block">
+            <span class="field-label">币种</span>
+            <select id="policyMaterialityCcy" class="field-select">
+              <option value="CNY" selected>CNY 人民币</option>
+              <option value="USD">USD 美元</option>
+            </select>
+          </label>
+          <label class="block sm:col-span-2">
+            <span class="field-label">计量基准</span>
+            <select id="policyMaterialityBase" class="field-select">
+              <option value="pretax-profit" selected>合并报表税前利润</option>
+              <option value="revenue">营业收入</option>
+              <option value="total-assets">资产总额</option>
+              <option value="fixed">固定金额（不随基准变动）</option>
+            </select>
+          </label>
+        </div>
+        <p class="hint mt-2 mb-0">全局参数，供各节点的重要性判断、抽样范围与底稿编制使用；本原型不做持久化。</p>
+      </div>
+
+    </div>
+
+    <!-- 4. 集团组织架构 -->
+    <h3 class="sub-title">七、集团组织架构及合并范围（案例假设）</h3>
+    <p class="hint mb-2">
+      案例设定三个主体属于同一合并集团：国内总部直接持有香港平台 100%，香港平台持有美国工厂 100%，无少数股东权益，集团列报货币为 CNY，并采用统一报告政策。上述内容均为<strong>案例假设（ASSUMPTION）</strong>，不是已确认的股权事实；真实企业应用时须以股东名册、投资协议、公司章程、董事会决议及控制协议取证。
+    </p>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th class="w-[50px]">序号</th>
+          <th class="w-[260px]">配置项</th>
+          <th class="w-[230px]">案例采用的条件</th>
+          <th>实务取证要求与对会计处理的影响</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>国内总部是否直接持有香港平台</td>
+          <td><span class="policy-tag assume">案例假设：直接持有 100%</span></td>
+          <td><span class="policy-tag evidence">实务取证：股东名册与投资协议</span><br>决定香港平台是否纳入合并范围及合并层级。</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>国内总部是否直接持有美国工厂</td>
+          <td><span class="policy-tag assume">案例假设：不直接持有</span></td>
+          <td><span class="policy-tag evidence">实务取证：股权结构图与出资证明</span><br>决定美国工厂的直接/间接持股路径与抵消对象。</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>美国工厂是否由香港平台间接持有</td>
+          <td><span class="policy-tag assume">案例假设：间接持有 100%</span></td>
+          <td><span class="policy-tag evidence">实务取证：公司章程与董事名册</span><br>决定两层内部交易抵消顺序与未实现毛利归属。</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>各主体持股比例</td>
+          <td><span class="policy-tag assume">案例假设：均为 100%</span></td>
+          <td><span class="policy-tag evidence">实务取证：验资报告与股权登记</span><br>决定少数股东损益与权益的计量。</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>是否存在非控股权益</td>
+          <td><span class="policy-tag assume">案例假设：无</span></td>
+          <td><span class="policy-tag evidence">实务取证：股东协议与董事会决议</span><br>决定合并报表是否列示非控股权益及损益分摊。</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>集团最终采用何种财务报告准则</td>
+          <td><span class="policy-tag assume">案例假设：统一报告政策，列报货币 CNY</span></td>
+          <td><span class="policy-tag evidence">实务取证：集团会计手册与董事会决议</span><br>决定合并层面是否需按统一会计政策重述（CAS / HKFRS / US GAAP）。</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="policy-callout">
+      <span class="strong">约束：</span>
+      案例可以在上述假设成立时生成完整的合并抵消演示，但必须在结果旁标注「案例假设」。该假设可在政策总纲集中修改：改为非同一集团后，模型不再展示确定性的合并抵消结论；恢复默认后回到已验证的默认合并结果。
+    </div>
+
+    <!-- 5. 版本变更日志 -->
+    <h3 class="sub-title">八、版本变更日志</h3>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th class="w-[90px]">版本号</th>
+          <th class="w-[120px]">日期</th>
+          <th class="w-[130px]">变更范围</th>
+          <th>变更内容摘要</th>
+          <th class="w-[100px]">变更人</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>v0.3.18</td>
+          <td>2026-11-27</td>
+          <td>成长日志依赖本地化</td>
+          <td>① 将 supabase-js、marked、DOMPurify 三个依赖改为站点本地托管（assets/vendor），不再依赖 jsDelivr CDN。<br>② 解决 CDN 不可达时成长日志误显示「尚未连接数据库」的问题，加载更快更稳定。<br>③ 功能与数据不变，仍使用 Supabase 持久化。构建标识 20261127-C。</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>v0.3.17</td>
+          <td>2026-11-27</td>
+          <td>成长日志正文编辑与列表优化</td>
+          <td>① 正文编辑工具栏改为分组式（字号、行距、标题、加粗/斜体/删除线、列表、引用、四种对齐、代码、链接、表格、分隔线、图片），贴近 WPS 使用习惯。<br>② 新增「一键排版」自动整理空行与标题、列表间距，新增「清除格式」。<br>③ 全屏写作按钮保留并优化：全屏时工具栏吸顶、编辑区自动撑满屏幕，Esc 退出。<br>④ 首页移除「知识标签」统计卡，仅保留公开记录数；「写一篇新日志」「管理」移至右上角。<br>⑤ 日志卡片重排：标题与日期同行、正文三行截断、标签与私密切换收到底部、置顶左侧色条标识。<br>⑥ 原有四模块、compute() 与 K1–K10 未改动。构建标识 20261127-B。</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>v0.3.16</td>
+          <td>2026-11-27</td>
+          <td>成长日志体验优化</td>
+          <td>① 修复一次跳转触发两次渲染导致同一条记录重复显示的问题；列表按 id 去重。<br>② 标签管理支持新增标签（名称 + 分类，分类可复用已有项）。<br>③ 编辑器移除独立图片上传区，改为正文内直接粘贴 / 拖入图片，并保留工具栏「图片」按钮；修复摘要中残留图片链接文字。<br>④ 编辑工具栏：H1–H3、加粗、斜体、删除线、有序/无序列表、引用、行内代码、代码块、链接、表格、分隔线，支持全屏写作（Esc 退出）。<br>⑤ 首页新增起止日期范围筛选，可与关键词、标签、快捷时间组合。<br>⑥ 新增日志置顶：卡片、详情与后台均显示置顶标识，首页置顶优先排序；成长日志模式下隐藏案例说明与当前假设条。<br>⑦ 原有四模块、compute() 与 K1–K10 未改动。构建标识 20261127-A。</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>v0.3.15</td>
+          <td>2026-11-26</td>
+          <td>成长日志接入 Supabase 真实持久化</td>
+          <td>① 配置 Supabase 项目地址与 Publishable key，日志、图片、评论、标签全部写入 Postgres 与 Storage，刷新/重进不丢失。<br>② 执行建表脚本并在 Supabase 侧补充表级 GRANT，修复访客读取报 42501 的问题；补建 updated_at 触发器。<br>③ 关闭邮箱注册（Enable signups），仅作者可登录管理，访客匿名评论不受影响。<br>④ 验证：访客可读 28 个标签与公开列表、匿名写入日志/图片被 RLS 拒绝、私密与草稿不可见。<br>⑤ 原有四模块、compute() 与 K1–K10 未改动。构建标识 20261126-B。</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>v0.3.14</td>
+          <td>2026-11-26</td>
+          <td>新增「专业成长日志」独立一级模块</td>
+          <td>① 新增独立路由 #/journal，不影响原有四个模块与既有计算、K1–K10。<br>② 日志首页：公开记录列表、累计数量、六大分类标签导航、多标签筛选、关键词搜索、时间筛选、分页加载。<br>③ Markdown 编辑器：标题选填（留空取正文开头）、正文 Markdown、多图上传/粘贴插入/删除、自动记录发布与更新时间、本机草稿自动保存防丢失、公开/私密切换。<br>④ 详情页：完整正文、图片点击放大、上一篇/下一篇、标签返回、相关标签入口。<br>⑤ 匿名评论：访客无需登录，昵称+内容，可回复；含频率限制与蜜罐防垃圾；作者可隐藏/置顶/删除/关闭评论，作者回复带标识。<br>⑥ 作者管理：邮箱密码登录后可新增/编辑/删除、管理标签、查看全部（含草稿与私密）。<br>⑦ 数据与图片持久化采用 Supabase（Postgres + Storage），未配置时显示引导，不生成虚假数据；私密日志对访客不可见。构建标识 20261126-A。</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>v0.3.13</td>
+          <td>2026-11-23</td>
+          <td>两层控制权日期情景与审计风险控制体系</td>
+          <td>① 情况 C 升级为可运行情景：新增“第一层控制权转移日”“第二层控制权转移日”两个独立日期，支持第一层先转移、两层同日、第二层先转移、两层日期不同；同日转移需选择是否存在控制窗口，无法确定时不生成香港存货余额并提示专业判断。<br>② 新增节点②准则引用清单（准则编号、段落、官方来源、版本、生效期间、原文、翻译、模型解释、适用方式、核验状态），原文与版本未取得官方文本前一律标注“版本或原文待核验”，IFRS 与 HKFRS/HKAS 分列。<br>③ 补充 IAS 21 第15段境外经营净投资适用边界：普通贸易应付不构成净投资，不新增模块。<br>④ 审计资料改为“建议检查的资料”，逐项对应验证内容、风险、财报认定与审计程序。<br>⑤ 六类核心风险升级为 A–G 结构：风险描述、可能的财务错报、财务报表认定、企业内部控制、审计程序、审计证据、异常处理；内控与审计程序分列。<br>⑥ 新增 J2-01–J2-06 判断事项追溯表，仅建立引用关系，不重复生成金额与分录。<br>⑦ 节点②首屏优先展示业务背景、处理方式、分录、核心准则与主要风险，详细条文与程序默认折叠。<br>⑧ 原有金额、compute() 与 K1–K10 不变。构建标识 20261123-F。</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>v0.3.12</td>
+          <td>2026-11-23</td>
+          <td>业务逻辑校准与前端可读性提升</td>
+          <td>① 全局状态收敛为三种：案例已明确、案例假设、专业判断待确认；取消原有的取证类与资料类状态标签。<br>② 顶部系统配置式说明改为“案例说明”，用普通业务语言介绍三个主体与交易背景。<br>③ 审计资料要求移入各节点“审计风险清单”的证据栏与总纲“审计资料核对清单（参考）”，明确不作为案例完整性的前置条件。<br>④ 术语简化：准则原文状态统一改为“准则依据待确认”，计算依据与分析、合并报表影响、计算结果、影响计算的条件等界面用词同步调整。<br>⑤ 案例假设表保留“影响节点”列，假设变更仅重述相关结果，不再覆盖页面顶部的案例说明文字。<br>⑥ 节点②保持四段式：本环节发生什么 / 本案例如何处理 / 会计分录 / 报表影响与风险；控制权判断、时间轴与情形 A/B/C 保留，准则原文与详细判断默认折叠。<br>⑦ 节点③继续负责两层交易与资金结算金额归属，节点⑧继续负责期末外币重估；金额、compute() 与 K1–K10 不变。构建标识 20261123-E。</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>v0.3.11</td>
+          <td>2026-11-23</td>
+          <td>香港平台业务实质与控制权专项校准</td>
+          <td>① 政策页新增「三条链路」：合同交易流、实物流、资金流分别列示，明确香港不是物流中转地，资金流经香港不代表货经香港。<br>② 新增「三项反向纪律」：无仓库不等于无控制权、签合同不等于有控制权、负责收付款不等于代理人；并补充 FOB/CIF 不自动决定收入时点与控制权判断证据示例。<br>③ 节点②新增「香港平台商品控制权判断」：按合同权利义务、控制权指标、主要责任人/代理人三层展示，给出当前案例结论、依据、未证实事项与敏感性，附控制权时间轴与情形 A/B/C 说明。<br>④ 香港存货分录增加前提条件：只有在转售前取得商品控制权时才确认存货与应付；未取得控制权时不确认存货，代理人模式不生成商品购销全额分录。<br>⑤ 节点②按「本环节发生什么 / 本案例如何处理 / 会计分录 / 报表影响与风险」四段式重组，第二层交易与结算仍归节点③，期末重估仍归节点⑧。<br>⑥ 准则依据新增「关键判断的准则依据」表，按适用准则、核心原则、业务事实、支持理由、条件改变后果五项说明；原文未核对部分继续标记待核验。<br>⑦ 案例假设补充「影响节点」列，并明确控制权转移时点假设覆盖第一层与第二层。保留全部金额与 K1–K10 结果不变。构建标识 20261123-D。</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>v0.3.10</td>
+          <td>2026-11-23</td>
+          <td>节点二业务边界纠偏与页面信息简化</td>
+          <td>① 节点②收窄为第一层交易（中国总部 → 香港平台）：只列中国总部销售、应收、销售成本与香港平台采购、应付；美国工厂在本节点不再生成分录。<br>② 移除节点②中的两笔资金结算（美国 → 香港 USD 105,000、香港 → 中国 CNY 700,000）、期末 CNY 应付重估与第二层购销分录，分别在节点③、④、⑧列示，不做删除；节点②新增「跨节点归属」表明确去哪看。<br>③ 节点③新增「两层交易与两笔结算」金额归属表，明确第一层应收 CNY 只能由香港支付、第二层应收 USD 只能由美国支付，两笔结算不得互抵；修正节点③中国总部第一层应收误写为 USD 的问题。<br>④ 删除节点面板中重复的七步解释链、全局案例口径横幅与合并范围提醒；全局事实与假设只在会计政策总纲展示一次。<br>⑤ 节点②面板与做账规范改为第一层口径：收入、成本、采购、应付四项 KPI 与第一层账簿摘要；第二层与汇兑结果保留在结果页、节点⑧与合并勾稽中。<br>⑥ 保留全部已验证结果：CNY 700,000、CNY 600,000、USD 105,000、+USD 709.22、合并存货 CNY 600,000、未实现利润抵消 CNY 135,000、K1–K10。构建标识 20261123-C。</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>v0.3.9</td>
+          <td>2026-11-23</td>
+          <td>业务前置假设重构与会计内容去重</td>
+          <td>① 「业务前置假设」改为三层结构：业务结构（货物流、合同交易关系、香港平台、资金流分别列示）、关键业务条件（香港角色与上游/下游贸易术语）、预置场景；场景标题直接显示业务条件，并补充角色、运费承担、风险转移节点与仍需合同确认的判断。<br>② 场景切换警告改为「切换业务场景后，相关主体的会计处理和分析结果可能发生变化。请确认业务条件后再查看计算结果。」，切换后立即按新条件重算。<br>③ 删除「结算模式」与开发过程说明；关税入口说明压缩为一句，明确其用于供应链成本测算。<br>④ 节点②六个 Tab 去重：以计算引擎生成的账务为唯一权威分录来源，不再叠加静态分录；做账规范分录统一为「科目｜借方｜贷方｜说明」；合并抵消分录保留在合并处理 Tab；单体摘要只在做账规范出现一次。<br>⑤ 会计判断依据只解释确认原因与改变条件，准则依据只建立准则与主体对应关系，不再重复分录；结果汇总保留关键金额与跳转入口。<br>⑥ 九节点减少机械标题、模板段落与重复提醒：解释链不再逐节点罗列全部九项假设，仅显示已修改假设；节点②分录说明移至「报表影响」与勾稽表。<br>⑦ 保留全部已验证结果：中国总部收入 CNY 700,000、香港第二层收入 USD 105,000、香港净汇兑收益 USD 709.22、合并存货 CNY 600,000、未实现利润抵消 CNY 135,000、K1–K10 勾稽。构建标识 20261123-B。</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>v0.3.8</td>
+          <td>2026-11-23</td>
+          <td>案例假设固化与会计逻辑解释增强</td>
+          <td>① 项目定位统一为「基于明确业务场景与假设的美国制造业跨境业务财务核算及风险分析模型」，删除「案例模式 / 实务模式」切换，案例模式作为统一案例口径。<br>② 九项案例假设集中到会计政策总纲，每项展示假设内容、为什么采用、改变后影响的会计处理，并可直接修改；香港角色与集团控制关系直接驱动节点②重算与合并口径，其余假设驱动解释链、对比分析与结果重述。<br>③ 信息状态分层：业务条件与案例假设在主界面展示；资料核对与准则确认集中收纳到「模型适用边界与参考资料」，不再逐节点、逐分录重复显示资料核对标签。<br>④ 九个节点统一增加「业务事实 → 案例假设 → 会计判断 → 适用准则 → 会计分录 → 报表影响 → 审计风险及控制措施」解释链，结论可逐段追溯。<br>⑤ 新增关键假设变化分析 A–D：主要责任人与代理人、装船与到货验收、香港功能货币 USD 与 CNY，只比较判断、分录、报表项目与审计风险的变化。<br>⑥ 补充 IFRS 15、IAS 21、IAS 2、IFRS 10、IAS 12、IFRS 9 的准则引用参考，列明主题、常用段落编号、核心要求、适用理由与简化假设；段落编号已核对，原文与生效版本仍待逐条核验，不编造条文。<br>⑦ 新增「案例分析结果」汇总视图，聚合三主体处理、准则适用、关键判断、审计风险、内控措施、外币与汇兑、存货与制造成本、合并抵消八类内容，不新增业务模块。<br>⑧ 保留 v0.3.7 全部已验证计算：中国总部收入 CNY 700,000、香港第二层 USD 105,000、毛利 USD 5,000、香港净汇兑 USD 709.22、美国在途存货 USD 105,000 与到货重分类、合并存货 CNY 600,000、未实现利润抵消 CNY 135,000、K1–K10 勾稽不变。<br>⑨ 构建标识 20261123-A；九节点 × 六 Tab 架构未改动。</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>v0.3.7</td>
+          <td>2026-11-22</td>
+          <td>案例假设与待核实事项管理</td>
+          <td>① 建立信息状态分层：业务条件、案例假设、资料核对、准则确认，全站标签统一。<br>② 新增「案例模式 / 实务模式」切换，默认案例模式；案例模式使用明确模拟假设完整运算，实务模式按合同、资料与法规判断，关键资料缺失时显示「资料不足，无法得出实务结论」，不将案例假设当作实际事实。<br>③ 会计政策总纲顶部新增四类状态统计卡与明细台账，点击可定位；已知业务事实 6 项不再标注待核实，默认案例假设 9 项单独列示。<br>④ 默认假设：国内总部 CNY、香港 USD、美国 USD、集团列报 CNY、香港主要责任人、装船控制权转移、同一合并集团（直接/间接 100%、无少数股东权益）、美国 FIFO、统一报告政策。<br>⑤ 准则核验细分为编号、原文、生效日期、适用范围、具体条款、当地法规六项状态；优先列示 IFRS 15、IAS 21、IAS 2 及 HKFRS / HKAS 对应条款，只确认编号不代表全文已核验。<br>⑥ 节点②重构资料缺失展示：A 不影响案例的假设、B 影响实务判断的证据、C 影响数学计算的关键输入三档分开展示；C 档明确列出缺失变量。<br>⑦ 保留 v0.3.6 全部计算逻辑与结果：三主体单体核算、两层币种、香港 CNY 应付汇兑、美国在途存货与到货重分类、内部交易与未实现利润抵消、IAS 21.45 汇兑差额保留、K1–K10 勾稽验证均未改变。<br>⑧ 构建标识 20261122-J；九节点 × 六 Tab 架构、关税模块与其他节点未改动。</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>v0.3.6</td>
+          <td>2026-11-22</td>
+          <td>节点②集团合并汇兑处理增量修正</td>
+          <td>① 按 IAS 21.45 修正集团合并汇兑口径：中国总部 CNY 应收与香港平台 CNY 应付款的内部往来本金仍按 E-03 全额抵消，但香港因 CNY 货币性应付、USD 功能货币产生的汇兑差额不再随内部往来抵消，也不转入其他综合收益。<br>② 取消原 E-04「借汇兑收益 / 贷 OCI」抵消分录，改为说明卡：期末重估收益 USD 1,408.45（折合 CNY 10,000）保留在合并损益；全期结算后净额维持 USD 709.22。<br>③ 新增四段式展示：香港平台单体汇兑损益、集团内部往来抵消、集团合并层面保留的汇兑差额、是否属于境外经营净投资的判断依据；默认按普通短期贸易应付处理，不构成净投资，故不适用 OCI。<br>④ 合并勾稽表与勾稽验证同步调整：汇兑损益行合并列为 +CNY 10,000、抵消列为 0；其他综合收益仅保留在途存货折算差额 −CNY 10,500；新增 K10「集团合并保留内部货币性项目汇兑差额」，原 K1–K9 口径保留。<br>⑤ 不再以「已实现 / 未实现」标签决定合并层是否确认，改按 IAS 21.45 适用条件与实际结算事实处理；若未来该货币性项目构成境外经营净投资，再按 IAS 21.32 / 21.45 判断 OCI。<br>⑥ 构建标识 20261122-I；九个节点 × 六个 Tab 结构、业务模式与页面布局未改动；合并存货仍为 CNY 600,000，内部往来本金抵消后为 0。<br>⑦ 仍待核实：集团列报货币与平均汇率、香港功能货币、集团控制关系、境外经营净投资判断、转让定价、税务与海关结论。</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>v0.3.5</td>
+          <td>2026-11-22</td>
+          <td>节点②三主体核算模型校准</td>
+          <td>① 按实际业务模式重构：第一层中国总部 ↔ 香港平台改为 CNY 计价（CNY 700,000），第二层香港平台 ↔ 美国工厂为 USD 计价（USD 105,000）；货物中国直发美国，不经过香港仓库。<br>② 三主体单体账：中国总部按 CNY 确认收入 / 成本 / 应收，CNY 功能货币下无汇兑；香港按 USD 功能货币将第一层 CNY 应付折算为 USD 100,000，期末按 7.10 重估收益 USD 1,408.45、结算按 7.05 产生损失 USD 699.23、全期净收益 USD 709.22，第二层 USD 交易无机械汇兑；美国在装船取得控制权时同步确认在途存货与应付 USD 105,000，到货仅重分类为原材料，不重复确认采购。<br>③ 实物流与资金流分开展示：实物由中国总部 → 中国起运港 → 海运在途 → 美国工厂，香港不收货、不转仓；资金为美国 → 香港 USD 105,000、香港 → 中国 CNY 700,000。<br>④ 两层内部交易分别生成分录，三个主体分别列示单体账；新增九项三主体勾稽验证（收入 = 采购、应收 = 应付、成本链、单一存货确认、汇兑归属、合并抵消、无香港仓储）。<br>⑤ 保留集团合并抵消：第一层 / 第二层内部收入成本、内部往来、未实现利润 CNY 135,000、内部汇兑收益与在途存货折算差额；集团控制关系明确标注为案例假设 / 待核验。<br>⑥ 香港主要责任人 / 代理人切换：代理人模式不确认商品购销、仅确认佣金，并提示两层购销结构需重述。<br>⑦ 构建标识 20261122-H；九个节点 × 六个 Tab 结构未改动，关税模块与其他节点未删除。<br>⑧ 测试结果：默认数据下九项勾稽全部通过；香港净汇兑 USD 709.22、合并存货 CNY 600,000、内部往来抵消后为 0。<br>⑨ 仍待核实：香港功能货币、集团控制关系、集团列报货币与平均汇率、转让定价、税务与海关结论。</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>v0.3.4</td>
+          <td>2026-11-22</td>
+          <td>节点②核算引擎逻辑闭环与压力测试</td>
+          <td>① 时间轴统一：初始交易日 2026-01-10、中间资产负债表日 2026-01-31、实际结算日 2026-03-11、账期 60 天；原「期末汇率」更名为「中间资产负债表日汇率」，页面展示完整时间轴并全部可修改。<br>② 修复收入与应收机械联动：控制权是否转移、是否取得无条件收款权、收款权是否取决于其他条件、是否仍控制存货、账期起算事件分别独立判断；收入为 0 时不再自动把应收归零，控制权未转移但已取得无条件收款权时确认应收并同时确认合同负债。<br>③ 香港平台角色升级为业务参数：主要责任人按总额确认商品购销，代理人不得确认商品存货与购销成本，仅按佣金确认代理服务收入；切换角色会实际改变分录，缺少佣金时输出「资料不足」。<br>④ 新增集团合并范围前置判断（已确认 / 假设 / 资料不足）：未确认时抵消仅作示意并标注待核实；区分内部收入成本、未实现利润、后续转回、内部往来与内部汇兑差额，不将内部汇兑差额一律计入其他综合收益。<br>⑤ 新增六项压力测试（装船转移、目的地验收、代理人、汇率变化、账期起算日、资料缺失）与十项自动校验（借贷平衡、折算匹配、日期逻辑、账期一致、独立判断匹配、代理人无全额购销、合并前置、资料缺失不输出结论），结果按通过 / 未通过 / 待核验展示。<br>⑥ 分录增强可解释性：每笔显示主体、交易日期、确认日期、借贷科目、原币金额、使用汇率、本位币金额、适用准则、判断依据与业务事实 / 模型假设 / 待核验标记，并逐笔显示借贷合计与平衡状态。<br>⑦ 构建标识 20261122-G；九个节点 × 六个 Tab 结构未改动，关税模块与其他节点内容未删除。<br>⑧ 测试结果：六项压力测试与十项自动校验在默认数据下全部通过或按预期标记待核验；修改中间日汇率为 7.20 后重算为 +20,000.00 CNY，代理人模式已移除商品购销全额分录。<br>⑨ 仍待核实：香港功能货币、验收日汇率、集团合并范围、代理佣金与转售价、税务与海关结论、转让定价可比分析、递延所得税影响。</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>v0.3.3</td>
+          <td>2026-11-22</td>
+          <td>节点②案例与计算引擎</td>
+          <td>① 新增节点②模拟业务案例：销售 USD 100,000、成本 CNY 600,000、装船日 2026-01-10、账期 60 天、汇率 7.00 / 7.10 / 7.05 等数据全部可修改，并标注为模拟数据；香港功能货币 USD 标记为待验证假设。<br>② 新增三种控制权情形：装船转移（案例假设）、目的地验收后转移、中间仓储暂存待判断；切换情形会重算收入、应收、存货终止确认、汇兑与抵消，并同步改变 Tab5 结论与 Tab3 风险重心。<br>③ 新增分录计算引擎：自动生成国内总部收入、成本、期末重估、收款汇兑，以及香港存货应付、付款差额、转售处理；每组分录显示主体、日期、借贷科目、原币与本位币金额、适用准则、确认依据与是否模型假设。<br>④ 六个 Tab 深化：准则映射（IFRS 15 / IAS 2 / IAS 21 / IFRS 10 / ASC 830 / CAS，条款编号待核实）、八项审计风险矩阵、三地合规清单、七步控制权判断流程、集团抵消与未实现利润计算（含内部往来汇兑差额）、三情形差异对照。<br>⑤ 修正旧口径：香港平台以 USD 为功能货币时，USD 应付不属于外币货币性项目，不再按 CNY 机械重估；CIF 与 FOB 的风险转移节点统一为装运港装船，会计控制权单独判断。<br>⑥ 缺失数据统一显示「资料不足，无法计算」，不补充隐含假设；九个节点 × 六个 Tab 结构未改动。</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>v0.3.2</td>
+          <td>2026-11-22</td>
+          <td>专业判断逻辑校准</td>
+          <td>① 主要责任人 / 代理人：改为「商品控制权为核心、其余为辅助指标」的证据表，逐项给出主要责任人正向证据、代理人正向证据与需核对状态，删除强制性并列条件表述，明确不采用打分法。<br>② 功能货币：明确判断顺序（销售价格货币、成本货币为主要因素，融资与现金流为辅助印证），新增「不得因集团内部贸易主体身份推定与集团一致」，独立经营程度仅作背景。<br>③ Incoterms 2020：删除 FOB 以旧版边界为准的交付表述，统一为「卖方将货物装上买方指定船舶时完成交付，风险于装船时转移」，CIF 维持同一风险节点并继续与会计控制权分开判断。<br>④ 关税结果分层：汇总表由单一「综合适用税率」拆为「已确认适用税率 / 待核验潜在税率 / 最终适用税率状态」，存在待核验条款时明示「税负可能低估」，不输出确定最终税率；MFN 取最高一条、301/其他叠加，并叠加原产地、有效期、豁免与核验状态过滤。</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>v0.3.1</td>
+          <td>2026-11-22</td>
+          <td>全站旧规则清理</td>
+          <td>① 遗留规则清理：修正节点③（2 处）、节点④（3 处）、C/D 场景（4 处）及场景规则说明中共 10 处「FOB / CIF 装船即控制权转移」表述，统一为「Incoterms 风险转移在装运港装船，会计控制权按收入准则独立判断，装船时点结论属模型假设」，并以合同、提单、运输安排、法定所有权、验收与收款权利为证据。<br>② 功能货币表增补三项证据：合同开票币种与实际经济影响货币是否一致、资金归集与经营现金流、香港平台独立经营决策能力；明确结算币种只是证据之一。<br>③ 关税链路复核：新增商品允许空 HS、编辑商品重复 HS 仅提示不阻断、同一商品可挂多条政策；综合税率仅累计已核验且适用条款，待核验不输出确定税率。<br>④ 定量参数、批量刷新、测算摘要、重要性参数、审计底稿汇总入口保持隐藏，实际渲染已逐一验证。</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>v0.3</td>
+          <td>2026-11-22</td>
+          <td>会计逻辑一致性校准</td>
+          <td>① 解耦 Incoterms 与会计控制权：删除「FOB / CIF 装船即完成控制权转移」等直接等同表述，改为「提单为关键证据、控制权须按收入准则单独判断」，并明确本模型的装船时点结论属模型假设；同步修正节点②③④及 C/D 场景共 9 处准则与判断文本。<br>② 香港平台角色改为按合同逐笔判断，取消「一个主体整个会计期间只适用一种模式」的限制，明确同一主体不同合同可并存两种口径、同一合同内不得混用。<br>③ 功能货币改为「主要因素 / 辅助因素」两层级表，逐项列示业务证据、判断方向、潜在反向证据与当前结论，明确功能货币不等于结算货币或列报货币，结论允许人工推翻。<br>④ 关税档案：取消同一 HS 编码全库唯一限制；综合税率改为仅累计「已核验且适用」条款，MFN 取最高一条不叠加、301/其他可叠加，按原产地、到期状态、豁免类型过滤；存在未核验条款时不再输出确定税率，改显示「待核验」。<br>⑤ 定量参数、批量刷新、测算摘要、重要性全局参数与审计底稿汇总入口保持隐藏，底层代码保留；九个节点与六个 Tab 结构未改动。</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>v0.2</td>
+          <td>2026-11-22</td>
+          <td>基础架构与政策总纲</td>
+          <td>重构会计政策总纲：明确业务架构与三主体独立核算；新增功能货币判断（IAS 21 / HKAS 21 五要素，CNY / USD / USD 标记为模型假设）；将贸易术语与收入确认分离展示，明确 CIF 费用承担不等于风险承担、Incoterms 风险转移不等于控制权转移；新增香港平台主要责任人 / 代理人两种互斥模式；准则清单补充版本与生效状态并纠正 HKFRS 2 误用；存货减值区分 LCNRV 与 LCM 及转回差异；新增集团股权结构待确认配置。<br>本轮核查补充：取消关税模块「同一 HS 编码全库唯一」的阻断限制（改为重复录入提示）；修正 CIF 风险与会计控制权的表述边界；增加构建标识 20261122-B；定量参数、批量刷新、测算摘要与重要性全局参数仅隐藏前端入口，底层代码与数据保留。九个节点与六个 Tab 结构未改动。</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>v0.1</td>
+          <td>2026-11-19</td>
+          <td>全站框架</td>
+          <td>搭建顶部导航、会计政策总纲、供应链节点引擎（9 个节点 × 6 个 Tab 骨架）、成本汇兑测算沙盘、审计底稿汇总占位；纯前端静态原型，无后端、无持久化。</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td class="cell-ph">—</td>
+          <td class="cell-ph">—</td>
+          <td class="cell-ph">—</td>
+          <td class="cell-ph">【待填充内容】</td>
+          <td class="cell-ph">—</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ========================================================
+       页面二：供应链节点引擎
+       ======================================================== -->
+  <section id="page-nodes" class="page hidden">
+    <h2 class="sec-title">供应链节点引擎</h2>
+
+    <!-- 业务前置假设选择器（默认折叠） -->
+    <div class="card mb-4 assumption-card">
+      <button type="button" id="assumptionToggle" class="assumption-head" aria-expanded="false" aria-controls="assumptionBody">
+        <span class="assumption-title">业务前置假设（业务结构与贸易条件）</span>
+        <span class="assumption-caret" id="assumptionCaret">展开 ▾</span>
+      </button>
+
+      <div id="assumptionBody" class="assumption-body hidden">
+        <div class="assume-alert">
+          <span class="assume-alert-icon">!</span>
+          <span>切换业务场景后，相关主体的会计处理和分析结果可能发生变化。请确认业务条件后再查看计算结果。</span>
+        </div>
+
+        <div class="assume-group">
+          <div class="assume-group-title">一、业务结构</div>
+          <div class="biz-structure">
+            <div class="biz-row"><span class="biz-k">货物流</span><span class="biz-v">中国总部 → 美国工厂。原材料自中国起运港直运美国，香港不收货、不仓储、不发生实物中转。</span></div>
+            <div class="biz-row"><span class="biz-k">合同交易关系</span><span class="biz-v">中国总部 → 香港平台 → 美国工厂。第一层与第二层分别为独立的内部购销合同。</span></div>
+            <div class="biz-row"><span class="biz-k">香港平台</span><span class="biz-v">仅承担签约与资金收付职能，不设仓库、不发生转仓。</span></div>
+            <div class="biz-row"><span class="biz-k">资金流</span><span class="biz-v">美国工厂 → 香港平台（USD）→ 中国总部（CNY），与货物流分离。</span></div>
+          </div>
+        </div>
+
+        <div class="assume-group">
+          <div class="assume-group-title">二、关键业务条件</div>
+          <div class="cond-grid">
+            <div class="cond-col">
+              <div class="cond-h">A. 香港平台的业务角色</div>
+              <div class="cond-body">
+                <b>独立贸易主体</b>：取得商品控制权，承担存货与信用风险，按主要责任人总额核算。<br>
+                <b>代理人</b>：仅提供签约、代收代付服务，不确认商品购销，按净额确认服务收入。
+              </div>
+            </div>
+            <div class="cond-col">
+              <div class="cond-h">B. 贸易术语</div>
+              <div class="cond-body">
+                <b>上游</b>（中国总部 → 香港平台）：FOB。<br>
+                <b>下游</b>（香港平台 → 美国工厂）：CIF 或 FOB。<br>
+                贸易术语决定运费、保险费的承担与 Incoterms 下的风险转移节点；会计控制权仍须按 IFRS 15 结合合同、提单、验收条款及其他事实独立判断，不能由贸易术语直接推定。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="assume-group">
+          <div class="assume-group-title">三、预置场景（已校验，不支持自由组合）</div>
+          <div class="scenario-list" id="scenarioList"></div>
+          <p class="hint mt-2 mb-0">切换后立即按所选业务条件重新计算，当前条件以选中项为准。</p>
+        </div>
+
+        <div class="assume-group v02-deferred">
+          <div class="assume-group-title">定量参数（仅填充分录金额，不改变会计判断）</div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <label class="block">
+              <span class="field-label">国内原材料生产成本（CNY）</span>
+              <input id="gCostCNY" type="number" step="0.01" value="7000" class="field-input">
+            </label>
+            <label class="block">
+              <span class="field-label">交易日即期汇率（1USD = X CNY）</span>
+              <input id="gFxTrade" type="number" step="0.0001" value="7.10" class="field-input">
+            </label>
+            <label class="block">
+              <span class="field-label">期末资产负债表日汇率（1USD = X CNY）</span>
+              <input id="gFxClose" type="number" step="0.0001" value="7.20" class="field-input">
+            </label>
+            <label class="block">
+              <span class="field-label">香港购销加价 / 代理服务费率（%）</span>
+              <input id="tpmRate" type="number" step="0.1" value="8" class="field-input">
+            </label>
+            <label class="block">
+              <span class="field-label">海运费及保险费（USD）</span>
+              <input id="gFreight" type="number" step="0.01" value="0" class="field-input">
+            </label>
+            <label class="block">
+              <span class="field-label">美国进口关税税率（%，买方承担）</span>
+              <input id="gDutyRate" type="number" step="0.01" min="0" max="100" value="5" class="field-input">
+            </label>
+            <label class="block">
+              <span class="field-label">美国工厂加工追加人工 + 制造费用（USD）</span>
+              <input id="gAddCost" type="number" step="0.01" value="150" class="field-input">
+            </label>
+            <label class="block">
+              <span class="field-label">终端对外销售售价（USD）</span>
+              <input id="gEndPrice" type="number" step="0.01" value="1400" class="field-input">
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 关税档案入口提示（档案独立维护） -->
+      <div class="tariff-block mt-3">
+        <div class="note">
+          <span class="font-semibold">关税档案独立维护</span>
+          · 商品、关税条款与综合税率见「<a href="#/tariff">关税政策管理</a>」，其结果用于供应链成本测算，不改变本页会计判断。
+        </div>
+        <div id="tariffAlert" class="mt-2"></div>
+      </div>
+    </div>
+
+    <!-- 全球供应链总览 -->
+    <div class="map-card mb-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+        <span class="text-sm font-semibold">全球供应链总览</span>
+        <span class="hint mb-0">中国（原材料）→ 香港离岸平台（仅合同与资金）→ 美国工厂（加工后外销）</span>
+      </div>
+      <div class="map-wrap">
+        <svg class="map-svg" viewBox="0 0 1000 380" role="img" aria-label="中国、香港、美国三地离岸贸易链路示意">
+          <defs>
+            <pattern id="mapGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M40 0H0V40" fill="none" stroke="#eef2f6" stroke-width="1"></path>
+            </pattern>
+          </defs>
+          <rect width="1000" height="380" fill="url(#mapGrid)"></rect>
+
+          <!-- 简化大陆轮廓（低饱和底图） -->
+          <g class="map-land">
+            <path d="M90 80 L250 60 L300 100 L282 148 L240 172 L208 212 L168 196 L138 152 L98 122 Z"></path>
+            <path d="M252 214 L302 206 L322 262 L292 332 L258 320 L244 262 Z"></path>
+            <path d="M470 96 L540 84 L556 120 L520 142 L480 132 Z"></path>
+            <path d="M482 160 L562 150 L586 210 L556 282 L510 270 L484 210 Z"></path>
+            <path d="M560 80 L760 60 L862 100 L880 160 L820 196 L760 202 L700 176 L640 190 L586 160 L560 120 Z"></path>
+            <path d="M800 272 L872 266 L890 306 L840 328 L800 306 Z"></path>
+          </g>
+
+          <!-- 链路：中国 → 香港 -->
+          <path class="map-seg" data-seg="cnhk" d="M788 148 C 806 152, 818 164, 812 178"></path>
+          <!-- 链路：香港 → 美国（跨太平洋） -->
+          <path class="map-seg" data-seg="us" d="M812 186 C 630 42, 352 30, 190 142"></path>
+
+          <!-- 海上运输图标 -->
+          <g class="map-ico" transform="translate(492 52)">
+            <path d="M2 12 L20 12 L17 19 L5 19 Z"></path>
+            <path d="M10 2 L10 12"></path>
+            <path d="M10 3 L17 9 L10 9 Z"></path>
+          </g>
+          <g class="map-ico" transform="translate(762 108)">
+            <rect x="0" y="4" width="18" height="10" rx="1"></rect>
+            <path d="M4 4 V14 M8 4 V14 M12 4 V14 M16 4 V14"></path>
+          </g>
+          <g class="map-ico" transform="translate(220 116)">
+            <path d="M0 14 V6 L7 2 L14 6 V14 Z"></path>
+            <path d="M4 8 H10 V14 H4 Z"></path>
+          </g>
+
+          <!-- 节点标记 -->
+          <g class="map-pin" data-pin="cn" transform="translate(788 148)">
+            <circle class="pin-halo" r="13"></circle>
+            <circle class="pin-dot" r="5"></circle>
+            <text class="pin-label" x="14" y="4">中国 · 国内总部（原材料）</text>
+          </g>
+          <g class="map-pin" data-pin="hk" transform="translate(812 178)">
+            <circle class="pin-halo" r="13"></circle>
+            <circle class="pin-dot" r="5"></circle>
+            <text class="pin-label" x="14" y="4">香港 · 离岸平台（USD）</text>
+          </g>
+          <g class="map-pin" data-pin="us" transform="translate(190 142)">
+            <circle class="pin-halo" r="13"></circle>
+            <circle class="pin-dot" r="5"></circle>
+            <text class="pin-label" x="-14" y="-14" text-anchor="end">美国 · 加工工厂（USD）</text>
+          </g>
+
+          <text class="map-note" x="500" y="330" text-anchor="middle">货物不入境香港：香港仅承担合同签署、资金收付与离岸贸易职能</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 全链路节点流程 -->
+    <div class="flow-bar mb-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+        <span class="text-sm font-semibold">全链路节点流程</span>
+        <span class="hint mb-0">点击卡片查看节点画像，与左侧目录、地图链路双向联动</span>
+      </div>
+      <div class="flow-track" id="flowTrack"></div>
+    </div>
+
+    <div class="flex flex-col lg:flex-row gap-4 items-start">
+      <!-- 左侧节点目录 -->
+      <aside class="node-aside w-full lg:w-[280px] shrink-0">
+        <div class="aside-head">
+          供应链节点目录（固定顺序）
+        </div>
+        <ul id="nodeList" class="list-none m-0 p-0"></ul>
+      </aside>
+
+      <!-- 右侧节点卡片 -->
+      <div id="nodePanel" class="node-panel flex-1 w-full min-h-[640px] overflow-hidden"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       页面三：关税政策管理（新增）
+       ======================================================== -->
+  <section id="page-tariff" class="page hidden">
+    <h2 class="sec-title">关税政策管理</h2>
+
+    <!-- 区域 A：可视化看板 -->
+    <div class="card mb-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+        <span class="card-title">可视化看板</span>
+        <span class="hint mb-0">
+          本演示版本采用人工归档录入模式；生产环境可对接 USTR / USITC 等合规官方 API 自动同步税率变更。
+        </span>
+      </div>
+
+      <!-- 预警卡片行 -->
+      <div class="tariff-board-cards">
+        <div class="tariff-board-card">
+          <div class="tbc-label">商品总数</div>
+          <div class="tbc-value" id="tbcTotalProducts">0</div>
+        </div>
+        <div class="tariff-board-card tbc-highlight">
+          <div class="tbc-label">最高综合税率商品</div>
+          <div class="tbc-value" id="tbcMaxRate">—</div>
+          <div class="tbc-sub" id="tbcMaxRateName">—</div>
+        </div>
+        <div class="tariff-board-card tbc-warn">
+          <div class="tbc-label">即将到期（30 天内）条款</div>
+          <div class="tbc-value" id="tbcNearExpiry">0</div>
+          <div class="tbc-sub">含临时加征、期限豁免</div>
+        </div>
+        <div class="tariff-board-card tbc-danger">
+          <div class="tbc-label">已失效/已到期条款</div>
+          <div class="tbc-value" id="tbcExpired">0</div>
+          <div class="tbc-sub">不计入综合税率</div>
+        </div>
+      </div>
+
+      <!-- 图表区 -->
+      <div class="tariff-board-charts">
+        <div class="tariff-chart">
+          <div class="tariff-chart-title">各商品综合税率对比（堆叠）</div>
+          <div id="chartDutyStack" class="tariff-chart-box"></div>
+        </div>
+        <div class="tariff-chart">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="tariff-chart-title">关税变化趋势（多商品对比）</div>
+            <div class="hint mb-0">
+              <label class="inline-flex items-center gap-1">
+                多选：
+                <select id="chartTrendProducts" class="field-select chart-multi" multiple></select>
+              </label>
+            </div>
+          </div>
+          <div id="chartTrend" class="tariff-chart-box"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 区域 B：商品关税汇总表 + 导出 -->
+    <div class="card mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div class="card-title">商品关税汇总表</div>
+        <button type="button" id="btnExportXlsx" class="btn btn-primary">导出汇总 xlsx</button>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl tariff-summary-tbl">
+          <thead>
+            <tr>
+              <th class="w-[120px]">商品编号</th>
+              <th class="w-[180px]">商品名称</th>
+              <th class="w-[140px]">HS 编码</th>
+              <th class="w-[120px]">MFN 基础税率(%)</th>
+              <th class="w-[120px]">301/加征税率(%)</th>
+              <th class="w-[120px]">豁免税率(%)</th>
+              <th class="w-[130px]">已确认适用税率(%)</th>
+              <th class="w-[130px]">待核验潜在税率(%)</th>
+              <th class="w-[120px]">最终适用税率状态</th>
+              <th class="w-[100px]">有效条款数</th>
+              <th class="w-[130px]">最近到期日</th>
+              <th class="w-[100px]">到期状态</th>
+              <th class="w-[140px]">操作</th>
+            </tr>
+          </thead>
+          <tbody id="summaryBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 区域 C：商品与关税条款编辑 -->
+    <div class="card">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <span class="card-title">商品与关税条款编辑</span>
+        <span class="hint mb-0">
+          商品编号自动递增生成；同一 HS 编码可关联多个内部 SKU（不要求全库唯一）；仅「勾选 + 已核验 + 适用 + 非豁免」的政策计入综合税率，存在待核验条款时整体显示待核验。
+        </span>
+      </div>
+
+      <div class="note tariff-note">
+        <span class="font-semibold">叠加征收说明：</span>
+        美国进口关税存在叠加征收规则，基础 MFN 关税可与 301 附加关税叠加；本模块支持勾选多条政策同步生效，自动汇总综合税率。
+      </div>
+
+      <div id="tariffAlertModule" class="mt-3"></div>
+
+      <!-- 商品清单 + 子表格 -->
+      <div class="tbl-wrap mt-3">
+        <table class="tbl tariff-product-tbl">
+          <thead>
+            <tr>
+              <th class="w-14">展开</th>
+              <th class="w-[130px]">商品编号</th>
+              <th class="w-[180px]">商品名称</th>
+              <th class="w-[160px]">HS 编码（行内编辑）</th>
+              <th class="w-[100px]">原产地</th>
+              <th class="w-[130px]">综合税率</th>
+              <th class="w-[90px]">重点商品</th>
+              <th class="w-[90px]">操作</th>
+            </tr>
+          </thead>
+          <tbody id="productBody"></tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 mt-2">
+        <button type="button" id="btnAddProduct" class="btn">新增商品</button>
+        <span class="hint mb-0">点击「展开 ▼」维护该商品下属关税条款；勾选 + status=生效中 / 临时加征 才计入综合税率。</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       页面四：案例分析结果（聚合视图，不新增业务模块）
+       ======================================================== -->
+  <section id="page-results" class="page hidden">
+    <h2 class="sec-title">案例分析结果</h2>
+    <div id="resultsContent"></div>
+  </section>
+
+  <!-- ========================================================
+       页面五：专业成长日志 Growth Journal（独立一级模块）
+       渲染容器由 assets/js/journal.js 填充，数据存于 Supabase
+       ======================================================== -->
+  <section id="page-journal" class="page hidden">
+    <div id="pageJournal"></div>
+  </section>
+
+</main>
+
+<footer class="app-footer">
+  <div class="app-inner py-4 text-xs text-slate-500">
+    纯前端静态原型 · 学习推演用途，非正式会计、税务或审计工具 · 业务案例模块数据不持久化，刷新后恢复默认值；成长日志模块由 Supabase 持久化保存 · 高风险事项及不确定判断需专业顾问复核
+  </div>
+</footer>
+
+<div id="toast" class="toast"></div>
+
+<script src="assets/js/data.js?v=57"></script>
+<script src="assets/js/info-status.js?v=57"></script>
+<script src="assets/js/node2-case.js?v=57"></script>
+<script src="assets/js/v038.js?v=57"></script>
+<script src="assets/js/journal-config.js?v=57"></script>
+<script src="assets/js/journal.js?v=57"></script>
+<script src="assets/js/app.js?v=57"></script>
+</body>
+</html>
