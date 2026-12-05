@@ -2419,3 +2419,41 @@ body {
   .chain-node { flex: 0 0 auto; min-width: 0; }
   .chain-arrow { transform: rotate(90deg); align-self: flex-start; margin: 2px 0 2px 14px; }
 }
+
+/* ===== 供应链风险地图（v0.3.20） ===== */
+.riskmap-chain .chain-btn { text-align: left; cursor: pointer; background: #fff; font-family: inherit; width: auto; }
+.riskmap-chain .chain-btn:hover { border-color: #93c5fd; box-shadow: 0 1px 3px rgba(37,99,235,.08); }
+.chain-node-link { display: block; margin-top: 8px; font-size: 12px; color: #2563eb; }
+.risk-domain-list { display: flex; flex-direction: column; gap: 10px; }
+.risk-domain { border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; }
+.risk-domain summary { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; list-style: none; }
+.risk-domain summary::-webkit-details-marker { display: none; }
+.risk-domain summary::after { content: '+'; margin-left: 8px; color: #94a3b8; }
+.risk-domain[open] summary::after { content: '−'; }
+.risk-domain[open] summary { border-bottom: 1px solid #f1f5f9; }
+.risk-no { flex: 0 0 auto; font-size: 12px; font-weight: 700; color: #2563eb; background: #eff6ff; border: 1px solid #dbeafe; border-radius: 6px; padding: 2px 7px; }
+.risk-sum { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.risk-sum .risk-name { font-size: 14.5px; font-weight: 600; color: #0f172a; }
+.risk-sum .risk-q { font-size: 12.5px; color: #64748b; line-height: 1.5; }
+.risk-level { flex: 0 0 auto; font-size: 11.5px; padding: 2px 8px; border-radius: 999px; }
+.risk-level.pending { color: #92400e; background: #fffbeb; border: 1px solid #fde68a; }
+.risk-body { padding: 14px 16px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
+.risk-field { min-width: 0; }
+.risk-label { font-size: 11px; font-weight: 700; color: #0f172a; letter-spacing: .04em; margin-bottom: 6px; }
+.risk-scope { font-weight: 400; color: #94a3b8; margin-left: 6px; }
+.risk-text { font-size: 13px; color: #475569; line-height: 1.75; }
+.risk-list { margin: 0; padding-left: 16px; font-size: 13px; color: #475569; line-height: 1.8; }
+.risk-impact { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.risk-impact > div { background: #f8fafc; border: 1px solid #eef2f7; border-radius: 8px; padding: 8px 10px; }
+.risk-impact b { font-size: 12px; color: #0f172a; }
+.risk-impact p { margin: 4px 0 0; font-size: 12.5px; color: #475569; line-height: 1.7; }
+.risk-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.risk-chips span { font-size: 12px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 3px 8px; }
+@media (max-width: 900px) {
+  .risk-body { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .risk-domain summary { flex-wrap: wrap; }
+  .risk-impact { grid-template-columns: 1fr; }
+  .riskmap-chain .chain-node-link { font-size: 11.5px; }
+}

@@ -8,18 +8,18 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18/dist/xlsx.full.min.js"></script>
-<script src="assets/vendor/marked.min.js?v=59"></script>
-<script src="assets/vendor/purify.min.js?v=59"></script>
-<script src="assets/vendor/supabase.min.js?v=59"></script>
-<link rel="stylesheet" href="assets/css/app.css?v=59">
-<link rel="stylesheet" href="assets/css/journal.css?v=59">
+<script src="assets/vendor/marked.min.js?v=60"></script>
+<script src="assets/vendor/purify.min.js?v=60"></script>
+<script src="assets/vendor/supabase.min.js?v=60"></script>
+<link rel="stylesheet" href="assets/css/app.css?v=60">
+<link rel="stylesheet" href="assets/css/journal.css?v=60">
 </head>
 <body>
 
 <!-- ============ 顶部标题 ============ -->
 <header class="app-header">
   <div class="app-inner py-4">
-    <div class="text-xs text-slate-500">离岸贸易供应链财务核算与审计校验 · 原型 v0.3.19 · 构建 20261205-B</div>
+    <div class="text-xs text-slate-500">离岸贸易供应链财务核算与审计校验 · 原型 v0.3.20 · 构建 20261205-C</div>
     <h1 class="text-lg font-semibold mt-1">出海制造企业离岸贸易供应链财务核算与审计校验一体化模型</h1>
     <p class="text-xs text-slate-500 mt-1">
       业务链路：国内总部（原材料供货）→ 香港离岸贸易平台（仅合同、资金流转，货物不入境香港）→ 直运美国工厂加工 → 完工后外销至外部终端客户
@@ -31,7 +31,7 @@
 <nav class="app-nav">
   <div class="app-inner flex flex-wrap">
     <a href="#/policy"  data-route="policy"  class="nav-link">会计政策总纲</a>
-    <a href="#/nodes"   data-route="nodes"   class="nav-link">供应链节点引擎</a>
+    <a href="#/nodes"   data-route="nodes"   class="nav-link">供应链风险地图</a>
     <a href="#/tariff"  data-route="tariff"  class="nav-link">关税政策管理</a>
     <a href="#/results" data-route="results" class="nav-link">案例分析结果</a>
     <a href="#/journal" data-route="journal" class="nav-link">成长日志</a>
@@ -878,6 +878,13 @@
       </thead>
       <tbody>
         <tr>
+          <td>v0.3.20</td>
+          <td>2026-12-05</td>
+          <td>「供应链节点引擎」升级为「供应链风险地图」</td>
+          <td>① 页面定位改为「供应链风险地图 / Supply Chain Risk Map」，保留三流（合同/实物/资金）并明确香港不设仓库、货物直运美国。<br>② 新增六大风险领域（采购与供应商、跨境贸易与物流、生产与成本、存货与仓储、销售与回款、财务与集团合规），每个领域按「业务环节 / 风险事件 / 潜在影响（财务+经营）/ 管控措施 / 财务验证方法 / 关键证据」统一模板折叠展开。<br>③ 供应链主体可点击定位到对应风险领域；风险等级因案例证据不足统一标记「待评估」，未随意赋级。<br>④ 原有 9 节点 × 6 视角引擎、假设卡、计算逻辑与 #nodeList / #nodePanel 全部保留，整体收进「供应链节点核算与业务前置假设」折叠区，交互不变。<br>⑤ 导航名称同步更新；其他页面与 compute()、K1–K10、案例金额未改动。构建标识 20261205-C。</td>
+          <td>—</td>
+        </tr>
+        <tr>
           <td>v0.3.19</td>
           <td>2026-12-05</td>
           <td>首页「会计政策与业务框架」信息架构重构</td>
@@ -1048,7 +1055,411 @@
        页面二：供应链节点引擎
        ======================================================== -->
   <section id="page-nodes" class="page hidden">
-    <h2 class="sec-title">供应链节点引擎</h2>
+    <!-- ===== 供应链风险地图 ===== -->
+    <div class="policy-hero">
+      <div class="policy-hero-eyebrow">SUPPLY CHAIN RISK MAP</div>
+      <h2 class="policy-hero-title">供应链风险地图</h2>
+      <p class="policy-hero-sub">沿着跨境制造业供应链，识别业务风险、财务影响及关键控制环节。</p>
+      <div class="policy-hero-meta">
+        <span class="policy-tag assume" title="以下为潜在风险清单，不代表案例中已经发生">潜在风险清单 · 非已发生事实</span>
+        <span class="policy-hero-chain">中国总部 → 香港贸易平台 → 美国制造工厂 → 终端客户</span>
+      </div>
+    </div>
+
+    <section class="policy-block">
+      <div class="policy-block-h"><span class="policy-num">MAP</span>供应链与三条业务流</div>
+      <p class="policy-lead">点击任一主体，可直接定位到该环节对应的风险领域。香港平台在本案例中不设仓库、不承担实物中转，因此不应在物流路径上画成中转仓。</p>
+      <div class="chain-flow riskmap-chain">
+        <button type="button" class="chain-node chain-btn" data-risk-target="risk01">
+          <span class="chain-node-name">中国总部</span>
+          <span class="chain-node-sub">集团管理 · 采购协调 · 供货</span>
+          <span class="chain-node-link">采购与供应商风险 →</span>
+        </button>
+        <span class="chain-arrow">→</span>
+        <button type="button" class="chain-node chain-btn" data-risk-target="risk02">
+          <span class="chain-node-name">香港贸易平台</span>
+          <span class="chain-node-sub">跨境合同 · 购销结算</span>
+          <span class="chain-node-link">跨境贸易与物流风险 →</span>
+        </button>
+        <span class="chain-arrow">→</span>
+        <button type="button" class="chain-node chain-btn" data-risk-target="risk03">
+          <span class="chain-node-name">美国制造工厂</span>
+          <span class="chain-node-sub">进口 · 加工 · 销售</span>
+          <span class="chain-node-link">生产与成本风险 →</span>
+        </button>
+        <span class="chain-arrow">→</span>
+        <button type="button" class="chain-node chain-btn" data-risk-target="risk05">
+          <span class="chain-node-name">终端客户</span>
+          <span class="chain-node-sub">采购产品 · 履行付款</span>
+          <span class="chain-node-link">销售与回款风险 →</span>
+        </button>
+      </div>
+      <div class="flow3 policy-flow3">
+        <div class="flow3-card">
+          <div class="flow3-h">合同流</div>
+          <div class="flow3-line">中国总部 → 香港平台 → 美国工厂</div>
+          <ul class="flow3-list">
+            <li>两层独立的内部购销合同，香港平台是两层合同的签约主体。</li>
+            <li>签约身份本身不决定其是否取得商品控制权，须按合同条款与履约事实判断。</li>
+          </ul>
+        </div>
+        <div class="flow3-card">
+          <div class="flow3-h">实物流</div>
+          <div class="flow3-line">中国总部 → 中国起运港 → 海运 → 美国工厂</div>
+          <ul class="flow3-list">
+            <li>货物由中国直运美国，<strong>不经过香港仓库</strong>。</li>
+            <li>在途控制与风险承担按贸易术语和合同条款判断，不由资金路径推定。</li>
+          </ul>
+        </div>
+        <div class="flow3-card">
+          <div class="flow3-h">资金流</div>
+          <div class="flow3-line">美国工厂 → 香港平台 → 中国总部</div>
+          <ul class="flow3-list">
+            <li>美国工厂向香港支付 USD，香港向中国总部支付 CNY，两笔结算不得互抵。</li>
+            <li>资金流经香港不代表货物经过香港，也不自动证明香港承担主要责任人角色。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="policy-callout">
+        <span class="strong">阅读方式：</span>
+        先在上图确认风险发生在供应链的哪个位置，再在下方的六大风险领域中找到对应条目。每个领域用同一套模板展开，便于横向比较。
+      </div>
+    </section>
+
+    <section class="policy-block">
+      <div class="policy-block-h"><span class="policy-num">06</span>六大风险领域</div>
+      <p class="policy-lead">点击任一领域展开详情。风险等级统一标记为「待评估」：案例尚未提供足以定级的业务证据，不为了页面完整而随意赋级。</p>
+      <div class="risk-domain-list">
+
+        <details class="risk-domain" id="risk01">
+          <summary>
+            <span class="risk-no">01</span>
+            <span class="risk-sum"><span class="risk-name">采购与供应商风险</span><span class="risk-q">企业是否以合理价格向真实供应商采购真实商品？</span></span>
+            <span class="risk-level pending">待评估</span>
+          </summary>
+          <div class="risk-body">
+            <div class="risk-field">
+              <div class="risk-label">业务环节</div>
+              <div class="risk-text">中国总部负责原材料采购并向香港平台供货；美国工厂使用的原材料最终来源于这一采购环节。涉及主体：中国总部（采购与供货）、香港平台（合同与结算）。</div>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">风险事件</div>
+              <ul class="risk-list">
+                <li>供应商不存在、为空壳公司，或交易对手实为关联方但未按关联交易披露。</li>
+                <li>采购价格明显偏离市场价或历史价，通过虚高（或虚低）价格转移利润。</li>
+                <li>采购数量与实际生产需求不匹配，形成异常囤货或根本不存在的采购。</li>
+                <li>采购合同、发票与收货记录相互矛盾，单证与实际业务脱节。</li>
+                <li>供应商集中度过高，单一来源占比过大导致议价与断供风险。</li>
+              </ul>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">潜在影响</div>
+              <div class="risk-impact">
+                <div><b>财务影响</b><p>存货成本与应付账款可能不实，毛利率异常；若采购虚增，还会连带影响存货跌价测试与销售成本结转的可信度。</p></div>
+                <div><b>经营影响</b><p>资金被无效占用、议价能力下降，关键材料断供可能导致停产或延迟交付。</p></div>
+              </div>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">管控措施 <span class="risk-scope">企业内部日常控制</span></div>
+              <ul class="risk-list">
+                <li>供应商准入、年审与黑名单机制，核查工商、股权与实际经营情况。</li>
+                <li>比价与价格审批：设定采购价格浮动阈值，超阈值需逐级审批。</li>
+                <li>采购订单、入库单、发票三单匹配后才能付款。</li>
+                <li>监控供应商集中度，设定单一供应商采购占比上限并准备替代方案。</li>
+              </ul>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">财务验证方法 <span class="risk-scope">财务分析，不等同外部审计程序</span></div>
+              <ul class="risk-list">
+                <li>采购单价与市场报价、历史均价对比，识别异常波动。</li>
+                <li>采购数量与生产投料量、BOM 用量、产成品数量勾稽。</li>
+                <li>供应商往来余额与付款流水、账期对比，检查长期挂账或异常预付。</li>
+                <li>核对主要供应商的工商信息与关联方清单，识别隐藏关联交易。</li>
+              </ul>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">关键证据</div>
+              <div class="risk-chips"><span>采购合同</span><span>采购订单</span><span>供应商发票</span><span>入库单/收货记录</span><span>比价记录</span><span>供应商工商资料</span></div>
+            </div>
+          </div>
+        </details>
+
+        <details class="risk-domain" id="risk02">
+          <summary>
+            <span class="risk-no">02</span>
+            <span class="risk-sum"><span class="risk-name">跨境贸易与物流风险</span><span class="risk-q">跨境贸易是否真实、合理，合同流、货物流与资金流是否匹配？</span></span>
+            <span class="risk-level pending">待评估</span>
+          </summary>
+          <div class="risk-body">
+            <div class="risk-field">
+              <div class="risk-label">业务环节</div>
+              <div class="risk-text">中国总部与香港平台之间、香港平台与美国工厂之间的合同签订、货物直运与跨境结算。涉及主体：香港平台（合同与结算）、美国工厂（进口与收货）。</div>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">风险事件</div>
+              <ul class="risk-list">
+                <li>贸易背景真实性不足，合同、提单与资金安排无法互相印证。</li>
+                <li>合同签约主体与实际履约主体不一致，责任归属不清。</li>
+                <li>香港平台是否在转售前取得商品控制权判断错误，导致主要责任人与代理人混淆。</li>
+                <li>Incoterms 约定的费用与风险承担，与实际运费、保险和交付事实不匹配。</li>
+                <li>HS 归类或完税价格申报有误，导致关税少缴或多缴。</li>
+                <li>运输费、保险费与进口税费未正确归集到存货成本。</li>
+              </ul>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">潜在影响</div>
+              <div class="risk-impact">
+                <div><b>财务影响</b><p>收入按总额或净额确认错误、存货成本与关税资本化错误；应收应付与收入成本可能跨主体错配。</p></div>
+                <div><b>经营影响</b><p>海关查验、补税与滞纳金，交付延迟引发客户索赔，贸易安排被重新定性。</p></div>
+              </div>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">管控措施 <span class="risk-scope">企业内部日常控制</span></div>
+              <ul class="risk-list">
+                <li>合同评审与授权：明确签约主体、履约主体、贸易术语与责任边界。</li>
+                <li>单证一致性检查：合同、发票、提单、装箱单、报关单逐单核对。</li>
+                <li>建立香港平台角色判断资料包（控制权、存货风险、定价权、履约责任）。</li>
+                <li>归类与完税价格由专人复核，重大变更留存依据。</li>
+              </ul>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">财务验证方法 <span class="risk-scope">财务分析，不等同外部审计程序</span></div>
+              <ul class="risk-list">
+                <li>三流匹配测试：合同约定、物流单据与资金流水是否指向同一批货物。</li>
+                <li>收入确认与提单、签收/验收记录逐笔勾稽，检查时点是否合理。</li>
+                <li>复算运费、保险费与关税在存货中的分摊，核对进口成本。</li>
+                <li>按控制权指标评估香港平台角色，检查总额/净额口径是否一致。</li>
+              </ul>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">关键证据</div>
+              <div class="risk-chips"><span>购销合同</span><span>商业发票</span><span>提单/运单</span><span>报关单</span><span>保险单</span><span>签收/验收记录</span><span>运费账单</span></div>
+            </div>
+          </div>
+        </details>
+
+        <details class="risk-domain" id="risk03">
+          <summary>
+            <span class="risk-no">03</span>
+            <span class="risk-sum"><span class="risk-name">生产与成本风险</span><span class="risk-q">生产成本是否真实发生、准确归集并合理分摊？</span></span>
+            <span class="risk-level pending">待评估</span>
+          </summary>
+          <div class="risk-body">
+            <div class="risk-field">
+              <div class="risk-label">业务环节</div>
+              <div class="risk-text">美国工厂领料生产、归集直接人工与制造费用，并将成本结转至在产品与产成品。涉及主体：美国制造工厂。</div>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">风险事件</div>
+              <ul class="risk-list">
+                <li>BOM 版本不准确或未随工艺变更更新，材料标准用量失真。</li>
+                <li>材料超额领用、异常损耗未记录或未解释。</li>
+                <li>工时记录不完整，人工与工资分配错误。</li>
+                <li>制造费用分摊动因不合理（例如全部按产量分摊，忽略设备工时或批次差异）。</li>
+                <li>生产订单成本归集串单，成本计入错误工单或期间。</li>
+                <li>标准成本与实际成本差异长期异常却未分析。</li>
+              </ul>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">潜在影响</div>
+              <div class="risk-impact">
+                <div><b>财务影响</b><p>存货与销售成本失真、单位毛利异常、期末存货可能被高估或低估。</p></div>
+                <div><b>经营影响</b><p>产品报价与订单盈利判断失真，资源浪费与产能配置偏差。</p></div>
+              </div>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">管控措施 <span class="risk-scope">企业内部日常控制</span></div>
+              <ul class="risk-list">
+                <li>BOM 版本控制与变更审批，生产领料与工单绑定。</li>
+                <li>领料、退料、报废单据齐全，异常损耗需说明原因并经审批。</li>
+                <li>工时采集与复核，工资分配表与考勤、产量交叉核对。</li>
+                <li>定期评估制造费用分摊动因，标准成本差异按月分析。</li>
+              </ul>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">财务验证方法 <span class="risk-scope">财务分析，不等同外部审计程序</span></div>
+              <ul class="risk-list">
+                <li>投入产出率与损耗率趋势分析，识别异常批次。</li>
+                <li>工时与产量、设备运行记录匹配性检查。</li>
+                <li>按成本动因复算制造费用分摊，比较不同动因下的结果差异。</li>
+                <li>标准成本差异分解为价差与量差，追踪异常来源。</li>
+              </ul>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">关键证据</div>
+              <div class="risk-chips"><span>BOM</span><span>生产订单/工单</span><span>领料单与退料单</span><span>工时记录</span><span>工资分配表</span><span>制造费用明细</span><span>成本计算表</span></div>
+            </div>
+          </div>
+        </details>
+
+        <details class="risk-domain" id="risk04">
+          <summary>
+            <span class="risk-no">04</span>
+            <span class="risk-sum"><span class="risk-name">存货与仓储风险</span><span class="risk-q">企业账面存货是否真实存在，数量和价值是否准确？</span></span>
+            <span class="risk-level pending">待评估</span>
+          </summary>
+          <div class="risk-body">
+            <div class="risk-field">
+              <div class="risk-label">业务环节</div>
+              <div class="risk-text">美国工厂的原材料、在产品与产成品存货。案例中香港平台不设仓库，因此不纳入实物仓储环节。涉及主体：美国制造工厂。</div>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">风险事件</div>
+              <ul class="risk-list">
+                <li>账面存货与实物不符，存在盘盈盘亏未处理。</li>
+                <li>盘点计划与执行存在缺陷，差异未调查即调整。</li>
+                <li>呆滞、过期或损坏库存未及时识别。</li>
+                <li>存货跌价准备计提不足或转回不当。</li>
+                <li>在产品与产成品的成本计量错误，导致存货价值失真。</li>
+              </ul>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">潜在影响</div>
+              <div class="risk-impact">
+                <div><b>财务影响</b><p>存货、存货跌价准备与销售成本失真，资产减值损失确认不及时。</p></div>
+                <div><b>经营影响</b><p>库存积压占用资金，或因缺料导致停线，仓储与保险成本上升。</p></div>
+              </div>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">管控措施 <span class="risk-scope">企业内部日常控制</span></div>
+              <ul class="risk-list">
+                <li>循环盘点与年度全面盘点制度，盘点差异逐项调查与审批。</li>
+                <li>库龄与周转率监控，设定呆滞库存预警阈值。</li>
+                <li>定期减值测试流程，明确可变现净值的取数依据。</li>
+                <li>出入库单据与库存台账同步，职责分离。</li>
+              </ul>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">财务验证方法 <span class="risk-scope">财务分析，不等同外部审计程序</span></div>
+              <ul class="risk-list">
+                <li>核对盘点结果与账面调节表，追踪差异处理。</li>
+                <li>库龄结构与周转天数分析，识别长期未动库存。</li>
+                <li>比较存货成本与可变现净值，复核跌价测试假设。</li>
+                <li>毛利率与存货变动匹配性分析，识别异常。</li>
+              </ul>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">关键证据</div>
+              <div class="risk-chips"><span>盘点表</span><span>库存台账</span><span>库龄报告</span><span>跌价测试底稿</span><span>出入库单据</span></div>
+            </div>
+          </div>
+        </details>
+
+        <details class="risk-domain" id="risk05">
+          <summary>
+            <span class="risk-no">05</span>
+            <span class="risk-sum"><span class="risk-name">销售与回款风险</span><span class="risk-q">销售收入是否真实、确认是否准确，客户是否具备偿付能力？</span></span>
+            <span class="risk-level pending">待评估</span>
+          </summary>
+          <div class="risk-body">
+            <div class="risk-field">
+              <div class="risk-label">业务环节</div>
+              <div class="risk-text">美国工厂向终端客户销售产成品并收款；香港平台对美国工厂形成应收。涉及主体：美国制造工厂、香港平台、终端客户。</div>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">风险事件</div>
+              <ul class="risk-list">
+                <li>提前确认收入、跨期确认，或在控制权尚未转移时确认收入。</li>
+                <li>销售价格异常、返利与折让未正确计入交易价格。</li>
+                <li>客户信用状况恶化，应收账款可收回性下降。</li>
+                <li>应收账款长期逾期，预期信用损失计提不足。</li>
+                <li>销售订单、出库单、发票与收款记录不匹配。</li>
+              </ul>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">潜在影响</div>
+              <div class="risk-impact">
+                <div><b>财务影响</b><p>收入、应收账款、坏账准备（预期信用损失）与经营现金流可能失真。</p></div>
+                <div><b>经营影响</b><p>坏账损失、回款周期拉长、客户结构恶化。</p></div>
+              </div>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">管控措施 <span class="risk-scope">企业内部日常控制</span></div>
+              <ul class="risk-list">
+                <li>客户信用评估与额度、账期审批，超额度需专项审批。</li>
+                <li>发货与签收控制，收入确认政策与截止流程明确。</li>
+                <li>定期对账与催收机制，逾期分级处理。</li>
+                <li>销售价格与折让审批，防止异常定价。</li>
+              </ul>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">财务验证方法 <span class="risk-scope">财务分析，不等同外部审计程序</span></div>
+              <ul class="risk-list">
+                <li>收入截止测试：比较发货、签收、验收与入账日期。</li>
+                <li>应收账龄与回款率分析，识别长期挂账客户。</li>
+                <li>复核预期信用损失模型参数与前瞻性信息。</li>
+                <li>订单—出库—发票—收款四单匹配抽查。</li>
+              </ul>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">关键证据</div>
+              <div class="risk-chips"><span>销售合同/订单</span><span>出库单</span><span>签收单</span><span>销售发票</span><span>收款流水</span><span>对账单</span><span>信用评估记录</span></div>
+            </div>
+          </div>
+        </details>
+
+        <details class="risk-domain" id="risk06">
+          <summary>
+            <span class="risk-no">06</span>
+            <span class="risk-sum"><span class="risk-name">财务与集团合规风险</span><span class="risk-q">跨境财务核算、集团内部交易和合规管理是否准确？</span></span>
+            <span class="risk-level pending">待评估</span>
+          </summary>
+          <div class="risk-body">
+            <div class="risk-field">
+              <div class="risk-label">业务环节</div>
+              <div class="risk-text">三个主体的单体核算、集团合并、跨境结算与税务申报。涉及主体：中国总部、香港平台、美国工厂及集团合并层。</div>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">风险事件</div>
+              <ul class="risk-list">
+                <li>外币货币性项目期末重估与汇兑差额处理错误，将外币交易汇兑差额与境外经营报表折算差额混同。</li>
+                <li>境外经营财务报表折算汇率使用错误，折算差额未计入其他综合收益。</li>
+                <li>关联方交易定价不符合独立交易原则，转让定价文档缺失。</li>
+                <li>集团内部交易与内部往来抵销不完整。</li>
+                <li>期末存货中的未实现内部销售利润抵销错误。</li>
+                <li>跨境税务、常设机构或关税合规存在缺口。</li>
+              </ul>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">潜在影响</div>
+              <div class="risk-impact">
+                <div><b>财务影响</b><p>汇兑损益、其他综合收益、合并收入与成本、存货及递延所得税可能失真。</p></div>
+                <div><b>经营影响</b><p>税务补缴与处罚、转让定价调整、集团报表可信度下降。</p></div>
+              </div>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">管控措施 <span class="risk-scope">企业内部日常控制</span></div>
+              <ul class="risk-list">
+                <li>集团会计政策手册，统一外币、收入与合并口径。</li>
+                <li>月末关账清单与合并工作底稿模板，内部往来双边对账。</li>
+                <li>关联交易定价政策与同期资料，定期更新。</li>
+                <li>税务合规复核与申报前检查。</li>
+              </ul>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">财务验证方法 <span class="risk-scope">财务分析，不等同外部审计程序</span></div>
+              <ul class="risk-list">
+                <li>内部往来双边余额与发生额对账，检查差异原因。</li>
+                <li>复算期末存货未实现利润与抵销分录。</li>
+                <li>按项目分类复核汇兑差额：哪些进损益、哪些进其他综合收益。</li>
+                <li>比较关联交易价格与可比独立交易价格，检查定价政策执行。</li>
+              </ul>
+            </div>
+            <div class="risk-field">
+              <div class="risk-label">关键证据</div>
+              <div class="risk-chips"><span>外币余额与汇率表</span><span>重估计算表</span><span>合并工作底稿</span><span>抵销分录</span><span>关联交易合同与定价文档</span><span>纳税申报表</span></div>
+            </div>
+          </div>
+        </details>
+
+      </div>
+      <div class="policy-note-inline">风险等级说明：高＝可能造成重大财务错报、重大经营损失或重大合规问题；中＝可能造成局部财务差异或控制缺陷；低＝影响有限、日常控制可发现。本案例暂无足够证据定级，故统一标记「待评估」。</div>
+    </section>
+
+    <details class="policy-details" id="nodeEngine">
+      <summary>供应链节点核算与业务前置假设（9 个节点 × 6 个视角，展开查看）</summary>
+      <div class="policy-details-body">
+        <h3 class="sub-title" style="margin-top:6px">供应链节点引擎</h3>
 
     <!-- 业务前置假设选择器（默认折叠） -->
     <div class="card mb-4 assumption-card">
@@ -1238,6 +1649,8 @@
       <!-- 右侧节点卡片 -->
       <div id="nodePanel" class="node-panel flex-1 w-full min-h-[640px] overflow-hidden"></div>
     </div>
+      </div>
+    </details>
   </section>
 
   <!-- ========================================================
@@ -1397,12 +1810,12 @@
 
 <div id="toast" class="toast"></div>
 
-<script src="assets/js/data.js?v=59"></script>
-<script src="assets/js/info-status.js?v=59"></script>
-<script src="assets/js/node2-case.js?v=59"></script>
-<script src="assets/js/v038.js?v=59"></script>
-<script src="assets/js/journal-config.js?v=59"></script>
-<script src="assets/js/journal.js?v=59"></script>
-<script src="assets/js/app.js?v=59"></script>
+<script src="assets/js/data.js?v=60"></script>
+<script src="assets/js/info-status.js?v=60"></script>
+<script src="assets/js/node2-case.js?v=60"></script>
+<script src="assets/js/v038.js?v=60"></script>
+<script src="assets/js/journal-config.js?v=60"></script>
+<script src="assets/js/journal.js?v=60"></script>
+<script src="assets/js/app.js?v=60"></script>
 </body>
 </html>
