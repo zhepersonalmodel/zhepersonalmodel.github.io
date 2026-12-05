@@ -8,18 +8,18 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18/dist/xlsx.full.min.js"></script>
-<script src="assets/vendor/marked.min.js?v=57"></script>
-<script src="assets/vendor/purify.min.js?v=57"></script>
-<script src="assets/vendor/supabase.min.js?v=57"></script>
-<link rel="stylesheet" href="assets/css/app.css?v=57">
-<link rel="stylesheet" href="assets/css/journal.css?v=57">
+<script src="assets/vendor/marked.min.js?v=59"></script>
+<script src="assets/vendor/purify.min.js?v=59"></script>
+<script src="assets/vendor/supabase.min.js?v=59"></script>
+<link rel="stylesheet" href="assets/css/app.css?v=59">
+<link rel="stylesheet" href="assets/css/journal.css?v=59">
 </head>
 <body>
 
 <!-- ============ 顶部标题 ============ -->
 <header class="app-header">
   <div class="app-inner py-4">
-    <div class="text-xs text-slate-500">离岸贸易供应链财务核算与审计校验 · 原型 v0.3.18 · 构建 20261127-C</div>
+    <div class="text-xs text-slate-500">离岸贸易供应链财务核算与审计校验 · 原型 v0.3.19 · 构建 20261205-B</div>
     <h1 class="text-lg font-semibold mt-1">出海制造企业离岸贸易供应链财务核算与审计校验一体化模型</h1>
     <p class="text-xs text-slate-500 mt-1">
       业务链路：国内总部（原材料供货）→ 香港离岸贸易平台（仅合同、资金流转，货物不入境香港）→ 直运美国工厂加工 → 完工后外销至外部终端客户
@@ -63,7 +63,225 @@
        页面一：会计政策总纲
        ======================================================== -->
   <section id="page-policy" class="page">
-    <h2 class="sec-title">会计政策总纲</h2>
+    <!-- ===== 首页：供应链业务与会计政策导航中心 ===== -->
+    <div class="policy-hero">
+      <div class="policy-hero-eyebrow">CROSS-BORDER SUPPLY CHAIN · FINANCE &amp; RISK SANDBOX</div>
+      <h2 class="policy-hero-title">会计政策与业务框架</h2>
+      <p class="policy-hero-sub">基于跨境制造业供应链场景，梳理各业务主体的会计处理原则、关键判断及其对应的财务风险。</p>
+      <div class="policy-hero-meta">
+        <span class="policy-tag assume" title="案例设定，不是企业已确认的事实">案例假设 · 非已确认事实</span>
+        <span class="policy-hero-chain">中国总部 → 香港贸易平台 → 美国制造工厂 → 终端客户</span>
+      </div>
+    </div>
+
+    <!-- 01 案例业务背景 -->
+    <section class="policy-block" id="policyBusiness">
+      <div class="policy-block-h"><span class="policy-num">01</span>案例业务背景</div>
+      <p class="policy-lead">
+        本沙盘固定使用一条跨境制造业供应链：中国总部供货，香港平台承担合同与结算职能，美国工厂进口、加工并对外销售，最终交付终端客户。
+        <strong>案例设定香港平台不设实体仓库，货物不经过香港。</strong>
+      </p>
+      <div class="chain-flow">
+        <div class="chain-node"><span class="chain-node-name">中国总部</span><span class="chain-node-sub">集团管理 · 采购协调 · 供货</span></div>
+        <span class="chain-arrow">→</span>
+        <div class="chain-node"><span class="chain-node-name">香港贸易平台</span><span class="chain-node-sub">跨境合同 · 购销结算</span></div>
+        <span class="chain-arrow">→</span>
+        <div class="chain-node"><span class="chain-node-name">美国制造工厂</span><span class="chain-node-sub">进口 · 加工 · 销售</span></div>
+        <span class="chain-arrow">→</span>
+        <div class="chain-node"><span class="chain-node-name">终端客户</span><span class="chain-node-sub">采购产品 · 履行付款</span></div>
+      </div>
+      <p class="policy-mini-h">三种流向分别列示，不得互相替代</p>
+      <div class="flow3 policy-flow3">
+        <div class="flow3-card">
+          <div class="flow3-h">合同交易流</div>
+          <div class="flow3-line">中国总部 → 香港平台 → 美国工厂</div>
+          <ul class="flow3-list">
+            <li>第一层：中国总部向香港平台销售原材料，案例金额 CNY 700,000；中国总部确认销售收入与应收账款，香港平台确认采购与应付账款。</li>
+            <li>第二层：香港平台向美国工厂销售原材料，案例金额 USD 105,000；是否确认商品销售收入与销售成本，取决于香港在向美国工厂转让商品前是否取得商品控制权。</li>
+          </ul>
+        </div>
+        <div class="flow3-card">
+          <div class="flow3-h">实物流</div>
+          <div class="flow3-line">中国总部 → 中国起运港 → 海运在途 → 美国工厂</div>
+          <ul class="flow3-list">
+            <li>货物由中国直接发往美国，<strong>不经过香港仓库</strong>。</li>
+            <li>香港不实际收货、不仓储、不转运；页面不得把香港画成物流中转地点。</li>
+            <li>在途期间由谁控制商品，须另行按合同与控制权证据判断，不能由“货未到香港”直接推出结论。</li>
+          </ul>
+        </div>
+        <div class="flow3-card">
+          <div class="flow3-h">资金流</div>
+          <div class="flow3-line">美国工厂 → 香港平台 → 中国总部</div>
+          <ul class="flow3-list">
+            <li>美国工厂向香港平台支付 USD 105,000，属于第二层结算。</li>
+            <li>香港平台向中国总部支付 CNY 700,000，属于第一层结算。</li>
+            <li>资金流可以经过香港，但<strong>资金路径不代表商品经过香港</strong>，也不自动证明香港拥有商品控制权。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="policy-callout">
+        <span class="strong">判断边界：</span>
+        香港平台不设仓库、仅签订合同或负责收付款，都不足以单独认定其为商品主要责任人。是否主要责任人，须结合商品控制权、存货风险、定价权与履约责任，按具体合同逐笔判断。
+      </div>
+    </section>
+
+    <!-- 02 主体与会计核算边界 -->
+    <section class="policy-block" id="policyEntities">
+      <div class="policy-block-h"><span class="policy-num">02</span>主体与会计核算边界</div>
+      <p class="policy-lead">
+        三个主体分别独立核算。<strong>单体报表核算与集团合并报表不是同一层级</strong>，不得把三个主体的业务与会计处理混在一起。
+      </p>
+      <div class="entity-grid">
+        <div class="entity-card">
+          <div class="entity-head"><span class="entity-name">中国总部</span><span class="entity-meta">CNY · CAS</span></div>
+          <div class="entity-focus">关注事项</div>
+          <ul class="entity-list">
+            <li>母公司单体财务核算</li>
+            <li>对子公司投资及内部往来</li>
+            <li>集团内部交易</li>
+            <li>合并报表</li>
+          </ul>
+        </div>
+        <div class="entity-card">
+          <div class="entity-head"><span class="entity-name">香港贸易平台</span><span class="entity-meta">USD · HKFRS</span></div>
+          <div class="entity-focus">关注事项</div>
+          <ul class="entity-list">
+            <li>购销业务的收入确认</li>
+            <li>商品控制权判断</li>
+            <li>应收应付账款</li>
+            <li>外币交易及汇兑差额</li>
+          </ul>
+        </div>
+        <div class="entity-card">
+          <div class="entity-head"><span class="entity-name">美国制造工厂</span><span class="entity-meta">USD · US GAAP</span></div>
+          <div class="entity-focus">关注事项</div>
+          <ul class="entity-list">
+            <li>原材料采购</li>
+            <li>生产成本归集</li>
+            <li>在产品及产成品计价</li>
+            <li>销售成本结转</li>
+            <li>固定资产及折旧</li>
+          </ul>
+        </div>
+      </div>
+      <div class="policy-note-inline">
+        单体报表按各主体适用准则分别编制；合并报表以控制为基础，对内部交易、内部往来与未实现利润进行抵销。功能货币与适用准则体系见下方「详细政策依据」第一部分。
+      </div>
+    </section>
+
+    <!-- 03 关键会计政策 -->
+    <section class="policy-block" id="policyKeyPolicies">
+      <div class="policy-block-h"><span class="policy-num">03</span>关键会计政策</div>
+      <p class="policy-lead">围绕本案例的业务事实，以下六项政策最需要关注。点击展开可查看业务场景、核心原则、关键判断与潜在风险。</p>
+
+      <details class="policy-item">
+        <summary><span class="policy-item-idx">01</span><span class="policy-item-name">收入确认</span><span class="policy-item-std">IFRS 15 / HKFRS 15 / ASC 606</span></summary>
+        <div class="policy-item-body">
+          <div class="policy-field"><span class="policy-field-label">业务场景</span><p>中国总部向香港平台销售原材料、香港平台向美国工厂转售、美国工厂对外销售产成品，三层交易均涉及收入确认。</p></div>
+          <div class="policy-field"><span class="policy-field-label">核心原则</span><p>按五步法确认收入，核心是在客户取得商品控制权时（或过程中）确认；按总额还是净额确认，取决于企业是否为交易的主要责任人。</p></div>
+          <div class="policy-field"><span class="policy-field-label">关键判断</span><p>各层控制权转移时点；香港平台在向美国工厂转让商品前是否取得商品控制权，从而判断主要责任人或代理人。</p></div>
+          <div class="policy-field policy-field-risk"><span class="policy-field-label">潜在风险</span><p>收入确认时点提前或滞后；总额 / 净额误用；运输、保险等是否构成单独履约义务识别错误。</p></div>
+        </div>
+      </details>
+
+      <details class="policy-item">
+        <summary><span class="policy-item-idx">02</span><span class="policy-item-name">存货计量</span><span class="policy-item-std">IAS 2 / HKAS 2 / ASC 330</span></summary>
+        <div class="policy-item-body">
+          <div class="policy-field"><span class="policy-field-label">业务场景</span><p>美国工厂采购原材料并投入生产，最终形成在产品和产成品；香港平台仅在其取得商品控制权的模式下才形成存货。</p></div>
+          <div class="policy-field"><span class="policy-field-label">核心原则</span><p>存货按照成本与可变现净值孰低计量；成本包括采购成本、加工成本及使存货达到目前场所和状态的其他支出。</p></div>
+          <div class="policy-field"><span class="policy-field-label">关键判断</span><p>直接材料、直接人工和合理分配的制造费用如何构成存货成本；非正常消耗是否应计入当期损益。</p></div>
+          <div class="policy-field policy-field-risk"><span class="policy-field-label">潜在风险</span><p>成本归集不准确、制造费用分摊不合理、存货跌价未及时确认；US GAAP 下已确认减值不得转回，合并时需作差异调整。</p></div>
+        </div>
+      </details>
+
+      <details class="policy-item">
+        <summary><span class="policy-item-idx">03</span><span class="policy-item-name">固定资产及折旧</span><span class="policy-item-std">IAS 16 / HKAS 16 / ASC 360</span></summary>
+        <div class="policy-item-body">
+          <div class="policy-field"><span class="policy-field-label">业务场景</span><p>美国工厂购置生产设备、厂房改良等长期资产用于加工制造，相关支出需在资产与当期费用之间划分。</p></div>
+          <div class="policy-field"><span class="policy-field-label">核心原则</span><p>固定资产按成本初始计量，后续按成本模式或重估模式计量；折旧按使用寿命、预计净残值和折旧方法系统分摊，相关参数至少每年复核。</p></div>
+          <div class="policy-field"><span class="policy-field-label">关键判断</span><p>哪些支出可直接归属于使资产达到预定可使用状态；折旧年限、方法与产能是否匹配；是否存在减值迹象。</p></div>
+          <div class="policy-field policy-field-risk"><span class="policy-field-label">潜在风险</span><p>资本化与费用化划分错误；折旧年限或方法不合理导致单位成本失真；减值未及时确认。</p></div>
+        </div>
+      </details>
+
+      <details class="policy-item">
+        <summary><span class="policy-item-idx">04</span><span class="policy-item-name">外币交易及境外经营折算</span><span class="policy-item-std">IAS 21 / HKAS 21 / ASC 830</span></summary>
+        <div class="policy-item-body">
+          <div class="policy-field"><span class="policy-field-label">业务场景</span><p>香港平台以 USD 为功能货币，但向中国总部的采购以 CNY 结算，形成货币性应付；美国工厂以 USD 采购与销售；集团以 CNY 列报。</p></div>
+          <div class="policy-field"><span class="policy-field-label">核心原则</span><p>外币交易按交易日即期汇率折算，期末货币性项目按期末汇率重估，差额计入当期损益；境外经营财务报表折算差额计入其他综合收益。</p></div>
+          <div class="policy-field"><span class="policy-field-label">关键判断</span><p>先确定各主体功能货币；严格区分「外币交易汇兑差额」与「境外经营财务报表折算差额」，两者不得混为一谈。</p></div>
+          <div class="policy-field policy-field-risk"><span class="policy-field-label">潜在风险</span><p>功能货币判断错误；货币性 / 非货币性项目划分错误；汇兑差额错记入其他综合收益，或错误抵销内部货币性项目的汇兑差额。</p></div>
+        </div>
+      </details>
+
+      <details class="policy-item">
+        <summary><span class="policy-item-idx">05</span><span class="policy-item-name">金融工具及信用减值</span><span class="policy-item-std">IFRS 9 / HKFRS 9</span></summary>
+        <div class="policy-item-body">
+          <div class="policy-field"><span class="policy-field-label">业务场景</span><p>三主体之间的购销形成应收、应付账款，美国工厂对终端客户的销售形成应收；内部往来同样属于金融资产或金融负债。</p></div>
+          <div class="policy-field"><span class="policy-field-label">核心原则</span><p>以摊余成本计量的金融资产按预期信用损失计提减值；应收账款可采用简化方法，按整个存续期的预期信用损失计量。</p></div>
+          <div class="policy-field"><span class="policy-field-label">关键判断</span><p>信用风险是否显著增加；账龄、历史损失率与前瞻性信息如何组合；关联方往来是否需单独评估可回收性。</p></div>
+          <div class="policy-field policy-field-risk"><span class="policy-field-label">潜在风险</span><p>坏账准备计提不足或过度；关联方应收未评估可回收性；单体减值与合并抵销口径相互冲突。</p></div>
+        </div>
+      </details>
+
+      <details class="policy-item">
+        <summary><span class="policy-item-idx">06</span><span class="policy-item-name">合并财务报表及内部交易抵销</span><span class="policy-item-std">IFRS 10 / HKFRS 10</span></summary>
+        <div class="policy-item-body">
+          <div class="policy-field"><span class="policy-field-label">业务场景</span><p>案例假设三个主体属于同一合并集团（直接 / 间接持股 100%），需编制集团合并报表。</p></div>
+          <div class="policy-field"><span class="policy-field-label">核心原则</span><p>以控制（权力、可变回报、运用权力影响回报）确定合并范围；合并时抵销内部交易、内部往来余额与未实现内部销售利润。</p></div>
+          <div class="policy-field"><span class="policy-field-label">关键判断</span><p>控制关系是否成立；未实现利润如何按存货存续状态抵销；各主体准则与功能货币差异如何在合并层统一。</p></div>
+          <div class="policy-field policy-field-risk"><span class="policy-field-label">潜在风险</span><p>合并范围错误；未实现利润抵销不完整；内部往来与汇兑差额处理错误；少数股东权益计量错误（本案例假设无）。</p></div>
+        </div>
+      </details>
+
+      <div class="policy-note-inline">
+        以上为案例口径摘要，用于建立业务与政策的对应关系，不替代准则原文，也不构成准则解释；具体条款、适用版本与生效日期须人工核验（见下方「详细政策依据」第五部分与适用边界）。
+      </div>
+    </section>
+
+    <!-- 04 核心业务与财务判断 -->
+    <section class="policy-block" id="policyMapping">
+      <div class="policy-block-h"><span class="policy-num">04</span>核心业务与财务判断</div>
+      <p class="policy-lead">业务活动与会计政策的对应关系如下，用于快速定位每个环节最需要判断的问题。</p>
+      <div class="tbl-wrap">
+        <table class="tbl policy-map-tbl">
+          <thead><tr><th class="w-[150px]">业务环节</th><th>核心财务判断</th><th class="w-[150px]">对应政策</th></tr></thead>
+          <tbody>
+            <tr><td class="font-semibold">跨境贸易</td><td>谁控制商品、何时确认收入</td><td>IFRS 15</td></tr>
+            <tr><td class="font-semibold">原材料采购</td><td>采购成本如何归集</td><td>IAS 2</td></tr>
+            <tr><td class="font-semibold">生产加工</td><td>人工及制造费用如何计入存货</td><td>IAS 2</td></tr>
+            <tr><td class="font-semibold">存货管理</td><td>存货是否存在减值迹象</td><td>IAS 2</td></tr>
+            <tr><td class="font-semibold">外币结算</td><td>汇兑差额如何处理</td><td>IAS 21</td></tr>
+            <tr><td class="font-semibold">集团合并</td><td>内部交易及未实现利润如何抵销</td><td>IFRS 10</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 05 后续风险分析导航 -->
+    <section class="policy-block" id="policyRiskNav">
+      <div class="policy-block-h"><span class="policy-num">05</span>后续风险分析导航</div>
+      <p class="policy-lead">后续将按以下六个环节展开风险分析。本阶段只展示导航，对应页面尚未开发的，不提供虚假入口。</p>
+      <div class="risk-grid">
+        <div class="risk-card"><span class="risk-idx">1</span><div><div class="risk-name">采购与供应商风险</div><p class="risk-q">采购价格、供应商依赖与合同条款是否可控？</p></div></div>
+        <div class="risk-card"><span class="risk-idx">2</span><div><div class="risk-name">跨境贸易与物流风险</div><p class="risk-q">贸易术语、在途控制与清关责任是否划分清楚？</p></div></div>
+        <div class="risk-card"><span class="risk-idx">3</span><div><div class="risk-name">生产与成本风险</div><p class="risk-q">生产成本是否真实发生、准确归集并合理分摊？</p></div></div>
+        <div class="risk-card"><span class="risk-idx">4</span><div><div class="risk-name">存货与仓储风险</div><p class="risk-q">存货是否真实存在、计价合理且减值及时？</p></div></div>
+        <div class="risk-card"><span class="risk-idx">5</span><div><div class="risk-name">销售与回款风险</div><p class="risk-q">收入确认是否恰当、应收账款能否收回？</p></div></div>
+        <div class="risk-card"><span class="risk-idx">6</span><div><div class="risk-name">财务与集团合规风险</div><p class="risk-q">合并抵销、转让定价与税务合规是否到位？</p></div></div>
+      </div>
+      <div class="risk-links">
+        现有可查看：
+        <a href="#/nodes">供应链节点引擎</a>
+        <a href="#/tariff">成本汇兑测算沙盘</a>
+        <a href="#/results">审计底稿汇总</a>
+      </div>
+    </section>
+
+    <!-- 详细政策依据（保留原有全部内容，折叠展示） -->
+    <details class="policy-details" id="policyDetails">
+      <summary>详细政策依据、判断标准与适用边界（展开查看）</summary>
+      <div class="policy-details-body">
 
     <!-- 0. 案例假设与信息状态：案例已明确 / 案例假设 / 专业判断待确认 / 假设对比 / 适用边界 -->
     <div id="infoStatusSummary" class="info-summary"></div>
@@ -198,41 +416,7 @@
     </div>
 
     <div class="policy-sub-h">1.1 三条链路：合同交易流、实物流、资金流</div>
-    <p class="hint mb-2">
-      合同主体、资金收付主体、物流所在地与会计存货确认主体<strong>并不必然相同</strong>。以下三条链路分别列示，不得互相替代。
-    </p>
-    <div class="flow3">
-      <div class="flow3-card">
-        <div class="flow3-h">合同交易流</div>
-        <div class="flow3-line">中国总部 → 香港平台 → 美国工厂</div>
-        <ul class="flow3-list">
-          <li>第一层：中国总部向香港平台销售原材料，案例金额 CNY 700,000；中国总部确认销售收入与应收账款，香港平台确认采购与应付账款。</li>
-          <li>第二层：香港平台向美国工厂销售原材料，案例金额 USD 105,000；是否确认商品销售收入与销售成本，取决于香港在向美国工厂转让商品前是否取得商品控制权。</li>
-        </ul>
-      </div>
-      <div class="flow3-card">
-        <div class="flow3-h">实物流</div>
-        <div class="flow3-line">中国总部 → 中国起运港 → 海运在途 → 美国工厂</div>
-        <ul class="flow3-list">
-          <li>货物由中国直接发往美国，<strong>不经过香港仓库</strong>。</li>
-          <li>香港不实际收货、不仓储、不转运；页面不得把香港画成物流中转地点。</li>
-          <li>在途期间由谁控制商品，须另行按合同与控制权证据判断，不能由“货未到香港”直接推出结论。</li>
-        </ul>
-      </div>
-      <div class="flow3-card">
-        <div class="flow3-h">资金流</div>
-        <div class="flow3-line">美国工厂 → 香港平台 → 中国总部</div>
-        <ul class="flow3-list">
-          <li>美国工厂向香港平台支付 USD 105,000，属于第二层结算。</li>
-          <li>香港平台向中国总部支付 CNY 700,000，属于第一层结算。</li>
-          <li>资金流可以经过香港，但<strong>资金路径不代表商品经过香港</strong>，也不自动证明香港拥有商品控制权。</li>
-        </ul>
-      </div>
-    </div>
-    <div class="policy-callout">
-      <span class="strong">区分纪律：</span>
-      不得把合同签约方直接当作存货持有人，不得把收款方直接当作主要责任人，也不得把“无香港仓库”直接当作“无存货控制权”。
-    </div>
+    <div class="policy-note-inline">三条链路的完整对照已上移至首页「01 案例业务背景」。核心纪律：合同签约方不等于存货持有人，收款方不等于主要责任人，无香港仓库不等于无存货控制权。</div>
 
     <h3 class="sub-title">三、贸易术语与会计收入确认（分开展示）</h3>
     <p class="hint mb-2">
@@ -694,6 +878,13 @@
       </thead>
       <tbody>
         <tr>
+          <td>v0.3.19</td>
+          <td>2026-12-05</td>
+          <td>首页「会计政策与业务框架」信息架构重构</td>
+          <td>① 页面定位由「政策总纲」调整为「供应链业务与会计政策导航中心」，标题改为「会计政策与业务框架」。<br>② 新增 01 案例业务背景：四主体链路图 + 合同流 / 实物流 / 资金流三链路并列，明确香港不设仓库、货物不经香港。<br>③ 新增 02 主体与会计核算边界：中国总部 / 香港平台 / 美国工厂三张关注事项卡，区分单体核算与合并报表层级。<br>④ 新增 03 关键会计政策：IFRS 15、IAS 2、IAS 16、IAS 21、IFRS 9、IFRS 10 六项，每项按业务场景 / 核心原则 / 关键判断 / 潜在风险折叠展示。<br>⑤ 新增 04 核心业务与财务判断对应表、05 六大风险模块导航（仅导航，未开发模块不放虚假入口）。<br>⑥ 原有准则清单、功能货币、控制权判断、案例假设、适用边界与变更日志全部保留，收进「详细政策依据」折叠区，ID 与交互不变。<br>⑦ 其他模块、compute()、K1–K10 与全部案例金额未改动。构建标识 20261205-A。</td>
+          <td>—</td>
+        </tr>
+        <tr>
           <td>v0.3.18</td>
           <td>2026-11-27</td>
           <td>成长日志依赖本地化</td>
@@ -849,6 +1040,8 @@
         </tr>
       </tbody>
     </table>
+      </div>
+    </details>
   </section>
 
   <!-- ========================================================
@@ -1204,12 +1397,12 @@
 
 <div id="toast" class="toast"></div>
 
-<script src="assets/js/data.js?v=57"></script>
-<script src="assets/js/info-status.js?v=57"></script>
-<script src="assets/js/node2-case.js?v=57"></script>
-<script src="assets/js/v038.js?v=57"></script>
-<script src="assets/js/journal-config.js?v=57"></script>
-<script src="assets/js/journal.js?v=57"></script>
-<script src="assets/js/app.js?v=57"></script>
+<script src="assets/js/data.js?v=59"></script>
+<script src="assets/js/info-status.js?v=59"></script>
+<script src="assets/js/node2-case.js?v=59"></script>
+<script src="assets/js/v038.js?v=59"></script>
+<script src="assets/js/journal-config.js?v=59"></script>
+<script src="assets/js/journal.js?v=59"></script>
+<script src="assets/js/app.js?v=59"></script>
 </body>
 </html>

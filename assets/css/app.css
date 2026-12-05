@@ -2353,3 +2353,69 @@ body {
 .read-order i { font-style: normal; color: #9aa4b2; }
 .read-order-hint { margin-left: auto; color: #8a94a6; font-size: 11px; }
 @media (max-width: 760px) { .read-order-hint { margin-left: 0; flex: 1 1 100%; } }
+
+/* ===== 会计政策与业务框架（首页 v0.3.19） ===== */
+.policy-hero { padding: 26px 28px; border: 1px solid #e2e8f0; border-radius: 14px; background: linear-gradient(180deg,#fbfdff,#f8fafc); margin-bottom: 22px; }
+.policy-hero-eyebrow { font-size: 11px; letter-spacing: .14em; color: #64748b; font-weight: 600; }
+.policy-hero-title { font-size: 28px; line-height: 1.25; font-weight: 700; color: #0f172a; margin: 8px 0 6px; }
+.policy-hero-sub { font-size: 14px; color: #475569; line-height: 1.7; max-width: 760px; margin: 0; }
+.policy-hero-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; font-size: 12px; color: #64748b; }
+.policy-hero-chain { color: #334155; }
+.policy-block { border-top: 1px solid #e2e8f0; padding: 24px 0 6px; margin-top: 6px; }
+.policy-block-h { display: flex; align-items: baseline; gap: 10px; font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 10px; }
+.policy-num { font-size: 12px; font-weight: 700; color: #2563eb; background: #eff6ff; border: 1px solid #dbeafe; border-radius: 6px; padding: 2px 7px; letter-spacing: .04em; }
+.policy-lead { font-size: 14px; color: #475569; line-height: 1.75; margin: 0 0 14px; }
+.policy-mini-h { font-size: 12px; font-weight: 600; color: #64748b; margin: 18px 0 8px; }
+.policy-note-inline { font-size: 12.5px; color: #64748b; background: #f8fafc; border: 1px dashed #e2e8f0; border-radius: 8px; padding: 10px 12px; margin-top: 14px; line-height: 1.7; }
+.chain-flow { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; margin: 4px 0 8px; }
+.chain-node { flex: 1 1 170px; min-width: 150px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; background: #fff; }
+.chain-node-name { display: block; font-size: 14px; font-weight: 600; color: #0f172a; }
+.chain-node-sub { display: block; font-size: 12px; color: #64748b; margin-top: 4px; line-height: 1.5; }
+.chain-arrow { align-self: center; color: #94a3b8; font-size: 16px; }
+.policy-flow3 { margin-top: 4px; }
+.entity-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.entity-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 16px 14px; background: #fff; }
+.entity-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; }
+.entity-name { font-size: 15px; font-weight: 700; color: #0f172a; }
+.entity-meta { font-size: 11px; color: #64748b; }
+.entity-focus { font-size: 11px; font-weight: 600; color: #94a3b8; letter-spacing: .06em; margin: 10px 0 6px; }
+.entity-list { margin: 0; padding-left: 16px; color: #334155; font-size: 13px; line-height: 1.9; }
+.policy-item { border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; margin-bottom: 8px; }
+.policy-item summary { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; list-style: none; }
+.policy-item summary::-webkit-details-marker { display: none; }
+.policy-item summary::after { content: '+'; margin-left: auto; color: #94a3b8; font-size: 15px; }
+.policy-item[open] summary::after { content: '−'; }
+.policy-item[open] summary { border-bottom: 1px solid #f1f5f9; }
+.policy-item-idx { font-size: 11px; color: #94a3b8; font-weight: 600; width: 22px; }
+.policy-item-name { font-size: 14px; font-weight: 600; color: #0f172a; }
+.policy-item-std { font-size: 11.5px; color: #2563eb; background: #eff6ff; border-radius: 4px; padding: 2px 6px; }
+.policy-item-body { padding: 12px 14px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; }
+.policy-field p { margin: 4px 0 0; font-size: 13px; color: #475569; line-height: 1.75; }
+.policy-field-label { font-size: 11px; font-weight: 600; color: #0f172a; letter-spacing: .04em; }
+.policy-field-risk { background: #fffbf5; border: 1px solid #fde8cc; border-radius: 8px; padding: 8px 10px; }
+.policy-field-risk p { color: #7c2d12; }
+.risk-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.risk-card { display: flex; gap: 10px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; background: #fff; }
+.risk-idx { flex: 0 0 22px; height: 22px; border-radius: 50%; background: #f1f5f9; color: #475569; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.risk-name { font-size: 13.5px; font-weight: 600; color: #0f172a; }
+.risk-q { margin: 4px 0 0; font-size: 12.5px; color: #64748b; line-height: 1.6; }
+.risk-links { margin-top: 14px; font-size: 12.5px; color: #64748b; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.risk-links a { color: #2563eb; text-decoration: none; }
+.risk-links a:hover { text-decoration: underline; }
+.policy-details { margin-top: 26px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fcfdfe; }
+.policy-details > summary { cursor: pointer; padding: 14px 16px; font-size: 14px; font-weight: 600; color: #334155; list-style: none; }
+.policy-details > summary::-webkit-details-marker { display: none; }
+.policy-details > summary::before { content: '▸'; color: #94a3b8; margin-right: 8px; display: inline-block; }
+.policy-details[open] > summary::before { content: '▾'; }
+.policy-details-body { padding: 4px 16px 18px; border-top: 1px solid #eef2f7; }
+@media (max-width: 900px) {
+  .entity-grid, .risk-grid { grid-template-columns: 1fr; }
+  .policy-item-body { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .policy-hero { padding: 18px; }
+  .policy-hero-title { font-size: 22px; }
+  .chain-flow { flex-direction: column; }
+  .chain-node { flex: 0 0 auto; min-width: 0; }
+  .chain-arrow { transform: rotate(90deg); align-self: flex-start; margin: 2px 0 2px 14px; }
+}
