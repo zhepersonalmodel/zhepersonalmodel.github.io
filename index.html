@@ -8,18 +8,18 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18/dist/xlsx.full.min.js"></script>
-<script src="assets/vendor/marked.min.js?v=61"></script>
-<script src="assets/vendor/purify.min.js?v=61"></script>
-<script src="assets/vendor/supabase.min.js?v=61"></script>
-<link rel="stylesheet" href="assets/css/app.css?v=61">
-<link rel="stylesheet" href="assets/css/journal.css?v=61">
+<script src="assets/vendor/marked.min.js?v=62"></script>
+<script src="assets/vendor/purify.min.js?v=62"></script>
+<script src="assets/vendor/supabase.min.js?v=62"></script>
+<link rel="stylesheet" href="assets/css/app.css?v=62">
+<link rel="stylesheet" href="assets/css/journal.css?v=62">
 </head>
 <body>
 
 <!-- ============ 顶部标题 ============ -->
 <header class="app-header">
   <div class="app-inner py-4">
-    <div class="text-xs text-slate-500">离岸贸易供应链财务核算与审计校验 · 原型 v0.3.21 · 构建 20261206-A</div>
+    <div class="text-xs text-slate-500">离岸贸易供应链财务核算与审计校验 · 原型 v0.3.22 · 构建 20261206-B</div>
     <h1 class="text-lg font-semibold mt-1">出海制造企业离岸贸易供应链财务核算与审计校验一体化模型</h1>
     <p class="text-xs text-slate-500 mt-1">
       业务链路：国内总部（原材料供货）→ 香港离岸贸易平台（仅合同、资金流转，货物不入境香港）→ 直运美国工厂加工 → 完工后外销至外部终端客户
@@ -878,6 +878,13 @@
       </thead>
       <tbody>
         <tr>
+          <td>v0.3.22</td>
+          <td>2026-12-06</td>
+          <td>供应链风险地图专业内容校准</td>
+          <td>① 修正 04 存货与仓储 ASC 330 表述：US GAAP 下区分成本流转方法（LIFO/零售价法适用 LCM，FIFO/加权平均等适用 LCNRV），案例假设美国工厂采用 FIFO 故按 LCNRV 口径示意；明确 US GAAP 跌价损失不得转回、IFRS/HKFRS（IAS 2/HKAS 2）可在原减记金额范围内转回，与 policy 页口径对齐。<br>② 清理 05 与 06 风险重复：05-A 移除转让定价与利润人为转移表述，集中保留内部购销匹配、应收应付余额不一致、控制权时点、收入成本与未实现利润抵销、内部往来挂账；06 集中负责关联方识别、独立交易原则、转让定价文档与跨境税务合规。<br>③ 明确 01 采购业务边界：覆盖中国总部向外部供应商采购原材料（标注案例假设）与向香港平台销售原材料两项业务流。<br>④ 校准六大领域财务验证方法用语：采用截止性复核、单据匹配、余额对账、成本复算等企业日常财务管理表述，审计程序仍保留于 9 节点 × 6 视角引擎。<br>⑤ 关键证据维持标签列表展示，桌面端清晰、移动端自然换行。<br>⑥ 版本统一为 v0.3.22 · 构建 20261206-B；计算引擎、9 节点 × 6 视角、案例金额与其他页面未改动。</td>
+          <td>—</td>
+        </tr>
+        <tr>
           <td>v0.3.21</td>
           <td>2026-12-06</td>
           <td>供应链风险地图专业性与阅读体验精修</td>
@@ -1158,7 +1165,7 @@
           <div class="risk-body">
             <div class="risk-field">
               <div class="risk-label">业务环节</div>
-              <div class="risk-text">中国总部负责原材料采购并向香港平台供货；美国工厂使用的原材料最终来源于这一采购环节。涉及主体：中国总部（采购与供货）、香港平台（合同与结算）。</div>
+              <div class="risk-text">本模块覆盖中国总部的两项业务流：A）<strong>向外部供应商采购原材料</strong>（案例假设：外部供应商及采购背景为案例设定，非已核实事实，真实应用须以供应商准入资料与采购合同取证后确认）；B）<strong>向香港平台销售原材料</strong>并形成内部供货。美国工厂使用的原材料最终来源于这一采购与供货环节。涉及主体：中国总部（采购与供货）；香港平台为内部销售对手方，其合同与结算在 02 / 05 中展开。</div>
             </div>
             <div class="risk-field">
               <div class="risk-label">风险事件</div>
@@ -1261,7 +1268,7 @@
             <div class="risk-field">
               <div class="risk-label">财务验证方法 <span class="risk-scope">财务分析，不等同外部审计程序</span></div>
               <ul class="risk-list">
-                <li>三流匹配测试：合同约定、物流单据与资金流水是否指向同一批货物。</li>
+                <li>三流单据匹配核对：合同约定、物流单据与资金流水是否指向同一批货物。</li>
                 <li>收入确认与提单、签收/验收记录逐笔勾稽，检查时点是否合理。</li>
                 <li>复算运费、保险费与关税在存货中的分摊，核对进口成本。</li>
                 <li>按控制权指标评估香港平台角色，检查总额/净额口径是否一致。</li>
@@ -1407,7 +1414,7 @@
               <ul class="risk-list">
                 <li>核对盘点结果与账面调节表，追踪差异处理。</li>
                 <li>库龄结构与周转天数分析，识别长期未动库存。</li>
-                <li>比较存货成本与可变现净值，复核跌价测试假设。</li>
+                <li>比较存货成本与可变现净值，复核跌价测算假设。</li>
                 <li>毛利率与存货变动匹配性分析，识别异常。</li>
               </ul>
             </div>
@@ -1418,9 +1425,10 @@
             <div class="risk-field risk-field-wide">
               <div class="risk-label">适用主体与会计依据</div>
               <ul class="risk-list">
-                <li>美国工厂（US GAAP，ASC 330）：存货按成本与市价孰低（LCM），已确认的跌价损失<strong>不得转回</strong>。</li>
-                <li>IFRS / HKFRS 主体（IAS 2）：按成本与可变现净值孰低（LCNRV），导致减值的条件消失时<strong>可以转回</strong>。</li>
-                <li>本案例美国工厂适用 ASC 330；若合并报表按 IFRS 编制，需在合并层面作适用框架差异调整（具体调整幅度待核验）。</li>
+                <li>US GAAP（ASC 330）下存货计量需区分成本流转方法：采用 <strong>LIFO 或零售价法</strong>的存货按<strong>成本与市价孰低（LCM）</strong>计量；采用 <strong>FIFO、加权平均法等</strong>其他方法的存货按<strong>成本与可变现净值孰低（LCNRV）</strong>计量，不得笼统概括为「成本与市价孰低」。</li>
+                <li>本案例假设美国工厂采用 FIFO（A-08），因此按<strong>成本与可变现净值孰低（LCNRV）</strong>口径示意；真实企业适用方法须取得成本核算制度与执行记录后确认（待核验）。</li>
+                <li>US GAAP 下已确认的存货跌价损失<strong>不得转回</strong>；IFRS / HKFRS（IAS 2 / HKAS 2）下，导致减值的条件消失时，可在原减记金额范围内<strong>转回</strong>。</li>
+                <li>若合并报表按 IFRS / HKFRS 编制而美国工厂单体按 US GAAP 计量，需在合并层面就计量基础与转回差异作框架调整（具体调整幅度待核验）。</li>
               </ul>
             </div>
           </div>
@@ -1434,7 +1442,7 @@
               <span class="risk-q">销售收入是否真实、确认是否准确，客户是否具备偿付能力？</span>
               <span class="risk-subjects"><span class="risk-subject">香港贸易平台</span><span class="risk-subject">美国制造工厂</span><span class="risk-subject">终端客户</span></span>
               <ul class="risk-mini">
-                <li>A 集团内部：内部交易定价与控制权时点判断</li>
+                <li>A 集团内部：内部购销匹配与控制权时点判断</li>
                 <li>A 集团内部：内部应收应付长期不对账</li>
                 <li>B 对外销售：提前或跨期确认收入</li>
                 <li>B 对外销售：客户信用恶化、应收长期逾期</li>
@@ -1453,10 +1461,11 @@
               <div class="risk-field">
                 <div class="risk-label">风险事件</div>
                 <ul class="risk-list">
-                  <li>内部交易价格与结算条款不公允，利润在主体间人为转移。</li>
-                  <li>商品控制权转移时点判断错误，内部收入与存货成本跨期。</li>
-                  <li>内部应收应付长期挂账，双边余额与发生额不对账。</li>
-                  <li>期末存货中包含的未实现内部销售利润未抵销或抵销错误。</li>
+                  <li>内部购销合同与实际交易不匹配，合同约定与真实货物流、资金流脱节。</li>
+                  <li>内部应收应付余额不一致，双边发生额不对账。</li>
+                  <li>内部往来长期挂账，结算条款执行与核销不及时。</li>
+                  <li>内部交易控制权转移时点判断错误，内部收入与存货成本跨期。</li>
+                  <li>内部收入、成本及未实现内部销售利润抵销错误。</li>
                 </ul>
               </div>
               <div class="risk-field">
@@ -1523,10 +1532,10 @@
               <div class="risk-field">
                 <div class="risk-label">财务验证方法 <span class="risk-scope">财务分析，不等同外部审计程序</span></div>
                 <ul class="risk-list">
-                  <li>收入截止测试：比较发货、签收、验收与入账日期。</li>
+                  <li>收入截止性复核：比较发货、签收、验收与入账日期。</li>
                   <li>应收账龄与回款率分析，识别长期挂账客户。</li>
                   <li>复核信用损失模型参数与前瞻性信息。</li>
-                  <li>订单—出库—发票—收款四单匹配抽查。</li>
+                  <li>订单—出库—发票—收款四单匹配核对。</li>
                 </ul>
               </div>
               <div class="risk-field">
@@ -1573,7 +1582,7 @@
               <ul class="risk-list">
                 <li>外币货币性项目期末重估与汇兑差额处理错误，将外币交易汇兑差额与境外经营报表折算差额混同。</li>
                 <li>境外经营财务报表折算汇率使用错误，折算差额未计入其他综合收益。</li>
-                <li>关联方交易定价不符合独立交易原则，转让定价文档缺失。</li>
+                <li>关联方交易定价不符合独立交易原则，利润在主体间人为转移，转让定价文档缺失。</li>
                 <li>集团内部交易与内部往来抵销不完整。</li>
                 <li>期末存货中的未实现内部销售利润抵销错误。</li>
                 <li>跨境税务、常设机构或关税合规存在缺口。</li>
@@ -1980,12 +1989,12 @@
 
 <div id="toast" class="toast"></div>
 
-<script src="assets/js/data.js?v=61"></script>
-<script src="assets/js/info-status.js?v=61"></script>
-<script src="assets/js/node2-case.js?v=61"></script>
-<script src="assets/js/v038.js?v=61"></script>
-<script src="assets/js/journal-config.js?v=61"></script>
-<script src="assets/js/journal.js?v=61"></script>
-<script src="assets/js/app.js?v=61"></script>
+<script src="assets/js/data.js?v=62"></script>
+<script src="assets/js/info-status.js?v=62"></script>
+<script src="assets/js/node2-case.js?v=62"></script>
+<script src="assets/js/v038.js?v=62"></script>
+<script src="assets/js/journal-config.js?v=62"></script>
+<script src="assets/js/journal.js?v=62"></script>
+<script src="assets/js/app.js?v=62"></script>
 </body>
 </html>
