@@ -2052,14 +2052,19 @@
     setRoute(routeFromHash());
   }
 
-  // 风险地图：点击供应链主体，展开并滚动到对应风险领域
+  // 风险地图：点击供应链主体，展开该主体关联的全部风险领域
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target.closest('[data-risk-target]') : null;
     if (!t) return;
-    var el = document.getElementById(t.getAttribute('data-risk-target'));
-    if (!el) return;
-    el.open = true;
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var ids = (t.getAttribute('data-risk-target') || '').split(',');
+    var first = null;
+    ids.forEach(function (id) {
+      var el = document.getElementById(id.trim());
+      if (!el) return;
+      el.open = true;
+      if (!first) first = el;
+    });
+    if (first) first.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
   init();
